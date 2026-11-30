@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Le lore de Lost Ark raconté comme un livre relié à feuilleter, illustré de seize planches originales. Ouvrage de fan non officiel.">
+<meta property="og:title" content="Chroniques d'Arkesia">
+<meta property="og:description" content="Le lore de Lost Ark, de la création d'Arkesia à la chute de Kazeros, à feuilleter comme un vrai livre.">
+<title>Chroniques d'Arkesia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a bound book lying open on a desk under a lamp
+   IDEA a real printed volume: leather cover, endpapers, frontispiece, title page, contents with page numbers, chapters, colophon
+   PICTURE the book itself, filling the screen, its pages turning in 3D around the spine
+   COLOUR walnut desk, oxidised teal leather with gold tooling, warm paper, black-brown ink, rubric red for initials
+   TYPE Cinzel (title and chapter capitals) + EB Garamond (book text, justified, French typography)
+   LAYOUT laptop: open spread centred, controls below; phone: one page at a time, same controls */
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden;color:#efe4cf;font:16px/1.4 "EB Garamond",Garamond,Georgia,serif;background:#2a190e;background-image:radial-gradient(ellipse 70% 60% at 50% 38%,rgba(255,196,120,.20),rgba(255,196,120,0) 70%),radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(0,0,0,.6) 100%),repeating-linear-gradient(91deg,#38220f 0 3px,#33200e 3px 8px,#3c2614 8px 11px,#311d0d 11px 17px)}
+#desk{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}
+#stage{display:grid;place-items:center;padding:18px max(16px,env(safe-area-inset-left,0px)) 6px max(16px,env(safe-area-inset-right,0px));min-height:0}
+#clip{position:relative;width:calc(var(--pw)*2);height:var(--ph);perspective:2600px;cursor:pointer;touch-action:pan-y}
+.single #clip{width:var(--pw);overflow:hidden;border-radius:2px 6px 6px 2px}
+#book{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s ease}
+.stk{position:absolute;top:0;width:var(--pw);height:var(--ph);background:#eadfc8;transition:opacity .3s}
+.stk.r{left:var(--pw);border-radius:0 3px 3px 0}
+.stk.l{left:0;border-radius:3px 0 0 3px}
+.single .stk.r{left:0}
+.single .stk.l{display:none}
+.leaf{position:absolute;top:0;left:var(--pw);width:var(--pw);height:var(--ph);transform-origin:left center;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.3,.05,.2,1)}
+.single .leaf{left:0}
+.leaf.flipped{transform:rotateY(-180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.face.back{transform:rotateY(180deg)}
+.leaf.turn .face::before{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:linear-gradient(to right,rgba(40,25,10,.38),rgba(40,25,10,0) 70%);animation:shade .85s ease both}
+@keyframes shade{0%{opacity:0}50%{opacity:1}100%{opacity:0}}
+/* paper */
+.page{--ink:#2b2420;--ark:#2c5c58;--chaos:#962a1f;--gold:#86683b;--surf:#f3ebd9;background-color:#f3ebd9;background-image:var(--paper),linear-gradient(180deg,#f6efdf,#efe5d0);color:var(--ink);font-family:"EB Garamond",Garamond,Georgia,serif;font-size:var(--fs);line-height:1.45;display:flex;flex-direction:column;padding:calc(var(--ph)*.07) calc(var(--pw)*.095) calc(var(--ph)*.05) calc(var(--pw)*.125)}
+.page.verso{padding-left:calc(var(--pw)*.095);padding-right:calc(var(--pw)*.125)}
+.page::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;background:linear-gradient(to right,rgba(70,45,20,.30),rgba(70,45,20,.07) 5%,rgba(70,45,20,0) 13%,rgba(70,45,20,0) 96%,rgba(70,45,20,.10))}
+.page.verso::after{background:linear-gradient(to left,rgba(70,45,20,.30),rgba(70,45,20,.07) 5%,rgba(70,45,20,0) 13%,rgba(70,45,20,0) 96%,rgba(70,45,20,.10))}
+.single .page{border-radius:0 4px 4px 0}
+.phead,.pfoot{flex:none;height:1.7em;font-size:.74em;color:var(--gold);text-align:center;letter-spacing:.06em;font-variant:small-caps;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pfoot{padding-top:.5em;letter-spacing:0;font-variant:normal;font-size:.8em}
+.pbody{flex:1;position:relative;overflow:hidden;text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+.pbody p{margin:0;text-indent:1.3em}
+.pbody p.first,.pbody p.cont,.pbody p.epi,.pbody p.entry,.pbody h3+p{text-indent:0}
+.pbody p.brk{text-align-last:justify}
+.pbody p.first::first-letter{float:left;font-family:Cinzel,Georgia,serif;font-weight:700;font-size:2.55em;line-height:1;padding:.14em .2em .1em;margin:.12em .16em 0 0;color:#f8e7b4;background:linear-gradient(135deg,#2f6a64,#173b38);border:2px solid #b58d44;box-shadow:inset 0 0 0 2px #173b38,inset 0 0 0 3px #d9b663}
+.pbody b{font-weight:600}
+.pbody p.epi{font-style:italic;text-align:right;color:#5d5045;margin:0 0 1.1em 2em}
+.pbody h3{font-family:Cinzel,Georgia,serif;font-size:.98em;font-weight:700;text-align:center;letter-spacing:.04em;margin:.9em 0 .45em}
+.note{margin:.8em 0;padding:.55em .2em;border-top:1px solid #b9a580;border-bottom:1px solid #b9a580;font-size:.86em;line-height:1.36;text-align:left;hyphens:manual}
+.note b{display:block;font-family:Cinzel,Georgia,serif;font-size:.8em;letter-spacing:.07em;color:var(--chaos);font-weight:700;margin-bottom:.15em}
+.note p{text-indent:0!important;font-style:italic}
+ul.list{list-style:none;padding:0;margin:.5em 0 .8em;columns:2;column-gap:1.4em;font-size:.92em;text-align:left}
+ul.list li{break-inside:avoid;padding:.1em 0}
+ul.list li b{font-variant:small-caps;font-size:1.05em}
+ul.list li span::before{content:", "}
+ul.list li span{font-style:italic}
+ol.tl{list-style:none;padding:0;margin:.4em 0 .8em;text-align:left}
+ol.tl li,.tlrow{display:grid;grid-template-columns:5.6em minmax(0,1fr);gap:.6em;padding:.28em 0;border-bottom:1px dotted #b9a580}
+ol.tl li>span,.tlrow>span{font-family:Cinzel,Georgia,serif;font-size:.74em;color:var(--chaos);padding-top:.3em}
+ol.tl p,.tlrow p{margin:0;text-indent:0!important}
+.tlrow{text-align:left}
+p.entry{padding-left:1.1em;text-indent:-1.1em!important;margin-bottom:.32em!important;text-align:left}
+.opener{text-align:center;padding-top:calc(var(--ph)*.05);margin-bottom:1.1em}
+.opener .num{font-family:Cinzel,Georgia,serif;color:var(--chaos);font-size:.76em;letter-spacing:.14em}
+.opener h2{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:1.6em;line-height:1.12;margin:.25em 0 .35em;text-wrap:balance}
+.opener svg{width:27%;height:auto;display:block;margin:.5em auto .6em}
+.opener .k{font-style:italic;font-size:.93em;color:#5d5045;margin:0 1.2em;text-wrap:balance}
+.center{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6em}
+.partp .lab{font-family:Cinzel,Georgia,serif;color:var(--chaos);letter-spacing:.18em;font-size:.85em}
+.partp h2{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:1.9em;line-height:1.1;margin:0}
+.orn{color:var(--gold);font-size:1.1em;letter-spacing:.6em}
+.ttl{font-family:Cinzel,Georgia,serif;font-weight:700;line-height:1.05}
+.tline{display:flex;align-items:baseline;gap:.35em;padding:.16em 0;cursor:pointer;text-align:left}
+.tline:hover{color:var(--chaos)}
+.tline .n{font-family:Cinzel,Georgia,serif;font-size:.72em;color:var(--gold);width:2.4em;flex:none}
+.tline .lead{flex:1;border-bottom:1px dotted #a89470;transform:translateY(-.28em);min-width:1em}
+.tline .pg{font-variant-numeric:oldstyle-nums}
+.tpart{font-family:Cinzel,Georgia,serif;font-size:.74em;letter-spacing:.12em;color:var(--chaos);margin:.9em 0 .2em}
+.tpart:first-child{margin-top:0}
+.ptitle{font-family:Cinzel,Georgia,serif;font-weight:700;text-align:center;font-size:1.3em;margin:.2em 0 .8em;letter-spacing:.05em}
+.page.platep{padding:calc(var(--ph)*.055) calc(var(--pw)*.075)}
+.cul{width:30%;margin:0 auto}
+.cul svg{width:100%;height:auto}
+.plate{flex:1;display:flex;flex-direction:column;height:100%;gap:.5em}
+.plate .img{flex:1;position:relative;border:1px solid #9c8661;outline:1px solid #9c8661;outline-offset:4px;overflow:hidden;box-shadow:0 1px 4px rgba(60,40,20,.35)}
+.plate svg{position:absolute;inset:0;width:100%;height:100%}
+.plate p{text-align:center;font-style:italic;font-size:.84em;color:#4d4238;margin:.55em 0 0;text-indent:0;line-height:1.3;text-wrap:balance}
+.plate p b{font-family:Cinzel,Georgia,serif;font-style:normal;font-size:.86em;color:var(--chaos);letter-spacing:.08em;font-weight:700;display:block}
+.ntab{width:100%;border-collapse:collapse;font-size:.9em;text-align:left;margin:.3em 0 .6em}
+.ntab th{font-family:Cinzel,Georgia,serif;font-size:.72em;color:var(--chaos);font-weight:700;padding:.3em .2em;border-bottom:1px solid #b9a580}
+.ntab td{padding:.25em .2em;border-bottom:1px dotted #c9b892}
+.srci{font-size:.84em;line-height:1.3;margin:0 0 .4em;text-align:left}
+.srci a{color:var(--ark);text-decoration:none;border-bottom:1px solid rgba(44,92,88,.35)}
+.srci span{display:block;color:#7a6c5c;font-size:.88em}
+.small{font-size:.8em;line-height:1.45;color:#4d433a;text-align:left;hyphens:manual}
+/* leather */
+.leather{background-color:#173236;background-image:var(--leather),radial-gradient(ellipse at 40% 30%,#24474b,#10272a 75%);color:#e2c47c}
+.cover{border-radius:0 7px 7px 0;box-shadow:inset 3px 0 6px rgba(0,0,0,.6),inset -1px 0 0 rgba(255,255,255,.08)}
+.backc{border-radius:7px 0 0 7px;box-shadow:inset -3px 0 6px rgba(0,0,0,.6)}
+.single .backc{border-radius:0 7px 7px 0}
+.hinge{position:absolute;top:0;bottom:0;left:3.5%;width:1.5%;background:linear-gradient(to right,rgba(0,0,0,.35),rgba(255,255,255,.06),rgba(0,0,0,.25))}
+.backc .hinge{left:auto;right:3.5%}
+.frame{position:absolute;inset:7% 8% 7% 10%;border:1.5px solid #b8924a;outline:1px solid rgba(184,146,74,.7);outline-offset:5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:10% 7% 8%}
+.backc .frame{inset:7% 10% 7% 8%;justify-content:center;gap:1.2em}
+.gold{background:linear-gradient(180deg,#f6e2a6 0%,#c99b47 52%,#efd189 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover .t1{font-family:Cinzel,Georgia,serif;font-weight:700;font-size:calc(var(--pw)*.105);line-height:1.02;letter-spacing:.01em}
+.cover .t2{font-family:Cinzel,Georgia,serif;font-size:calc(var(--pw)*.034);letter-spacing:.2em;color:#cfb071}
+.cover svg,.backc svg{width:52%;height:auto}
+.backc p{font-size:calc(var(--pw)*.034);line-height:1.5;color:#dcc694;margin:0;font-style:italic}
+.backc small{font-size:calc(var(--pw)*.026);color:#ad9663;letter-spacing:.05em}
+.endp{background-color:#1e4a4a;background-image:var(--marble);background-size:cover}
+.endp.front{box-shadow:inset -10px 0 14px rgba(0,0,0,.25)}
+.blankb{background:#efe5d0}
+/* controls */
+#ctl{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-right,0px))}
+#ctl button,#ctl select{font:500 16px "EB Garamond",Georgia,serif;color:#f0e2c2;background:rgba(20,12,6,.55);border:1px solid rgba(226,196,124,.35);border-radius:8px;min-height:44px}
+#ctl button{min-width:44px;padding:0 14px;cursor:pointer}
+#ctl button:hover,#ctl select:hover{border-color:#e2c47c}
+#ctl button:focus-visible,#ctl select:focus-visible{outline:2px solid #e2c47c;outline-offset:2px}
+#ctl button:disabled{opacity:.35;cursor:default}
+#ctl select{padding:0 10px;max-width:min(330px,62vw)}
+#pg{min-width:12em;text-align:center;color:#d9c49a;font-size:15px;font-variant-numeric:tabular-nums}
+#measure{position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none}
+#measure .page{position:absolute;top:0;left:0;width:var(--pw);height:var(--ph)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;font-family:Cinzel,Georgia,serif;color:#e2c47c;letter-spacing:.1em}
+@media(max-width:560px){#pg{min-width:0;order:5;width:100%;font-size:14px}#ctl{gap:8px;padding-top:6px}}
+@media(prefers-reduced-motion:reduce){.leaf,#book{transition:none!important}.leaf.turn .face::before{animation:none}}
+</style>
+</head>
+<body>
+
+<div id="desk">
+  <div id="stage">
+    <div id="clip" role="region" aria-label="Livre : Chroniques d'Arkesia. Cliquez à droite pour tourner la page, à gauche pour revenir.">
+      <div id="book"></div>
+    </div>
+  </div>
+  <nav id="ctl" aria-label="Navigation dans le livre">
+    <button id="prev" type="button" aria-label="Page précédente">‹</button>
+    <select id="chap" aria-label="Aller au chapitre"></select>
+    <button id="resume" type="button" hidden>Reprendre</button>
+    <span id="pg" aria-live="polite">Couverture</span>
+    <button id="next" type="button" aria-label="Page suivante">›</button>
+  </nav>
+</div>
+<div id="measure" aria-hidden="true"></div>
+<div id="loading">Reliure du livre…</div>
+
+<script>
+{
+const PARTS=[
+ {id:"p0",t:"Livre premier",s:"Les âges anciens"},
+ {id:"p1",t:"Livre deuxième",s:"La quête des Arks"},
+ {id:"p2",t:"Livre troisième",s:"La fin de l'Abîme"},
+ {id:"p3",t:"Annexes",s:"Pour aller plus loin"}
+];
+const N=()=>"";
+const CH=[
+{p:"p0",n:"Prologue",t:"Avant la lumière",k:"Où l'ordre naît face au chaos, et où deux mondes sont façonnés.",m:"star",b:`
+<p class="epi">« Au commencement, il n'y avait que le désordre. »</p>
+<p>Avant les royaumes, avant les noms, il n'y avait que le chaos : une matière sans forme ni loi, qui se défaisait à mesure qu'elle se faisait. Puis vint <em class="n">Regulus</em>, le dieu de l'ordre et de la lumière. Les récits le nomment le Créateur suprême, l'ancêtre de tous les dieux qui viendront après lui.</p>
+<p>Regulus ne chercha pas à détruire le chaos. Il voulut lui opposer un contrepoids. De sa volonté naquirent deux mondes, chacun l'incarnation d'un principe. Le premier fut <em class="n">Arkesia</em>, monde de l'ordre et de la lumière, où la vie pourrait croître selon des lois. Le second fut <em class="n">Petrania</em>, que l'on appelle aussi l'Étoile du chaos : un monde né des ténèbres, livré au désordre.</p>
+<p>Longtemps, les deux mondes vécurent séparés, chacun suivant sa nature. Arkesia prospérait. Petrania bouillonnait. Rien ne les reliait encore, et c'est cette distance même qui préservait l'équilibre voulu par le Créateur.</p>
+<p>Face à Regulus, certaines traditions placent un double obscur, un dieu du chaos qui serait son contrepoint naturel. Les chroniques occidentales le nomment <em class="n">Zosma</em>. Les prêtres de Rethramis, bien plus tard, bâtiront toute leur foi sur cette opposition : la lumière de Regulus contre la nuit du chaos.</p>
+${N("Les sources ne s'accordent pas sur le nom du dieu du chaos : Zosma dans les wikis anglophones, Igharam dans les traductions tirées du coréen. Il s'agit selon toute vraisemblance de la même figure sous deux localisations.")}
+<p>C'est ici que commence notre histoire : dans l'instant fragile où deux mondes existent côte à côte, et où aucun ne sait encore que l'autre finira par venir frapper à sa porte.</p>`},
+{p:"p0",n:"Chapitre I",t:"Les Sept et l'Ark",k:"Sept dieux, sept étoiles, et la relique qui tient le monde.",m:"seven",b:`
+<p>Pour gouverner Arkesia, Regulus engendra sept dieux. Chacun porte le nom d'une étoile réelle de notre ciel, un choix assumé par les créateurs du jeu, qui ont puisé dans les constellations pour baptiser le panthéon.</p>
+<ul class="list">
+<li><b>Procyon</b><span>dieu de l'honneur</span></li>
+<li><b>Sceptrum</b><span>déesse de la sagesse</span></li>
+<li><b>Antares</b><span>dieu du feu</span></li>
+<li><b>Aldebaran</b><span>dieu de la vie</span></li>
+<li><b>Arcturus</b><span>dieu de la terre</span></li>
+<li><b>Sirius</b><span>dieu du givre</span></li>
+<li><b>Gienah</b><span>la septième, la plus secrète</span></li>
+</ul>
+<p>Mais l'ordre d'un monde ne repose pas sur des volontés seules. Il lui faut une source. Cette source, c'est l'<em class="n">Ark</em> : la relique primordiale dont la lumière alimente l'ordre d'Arkesia. Regulus la divisa en sept fragments et confia un fragment à chacun des sept dieux. Ainsi dispersée sur le monde, l'Ark ne pouvait être détenue par une seule main.</p>
+<p>Les fragments portent des noms qui, selon les commentateurs coréens, désignent les valeurs que le Créateur tenait pour essentielles : la confiance, la création, la sagesse, l'espoir, la dévotion, et enfin l'éternité. Dans la version occidentale du jeu, on les connaît sous les noms d'<em class="n">Asta</em>, <em class="n">Ortuus</em>, <em class="n">Agaton</em>, <em class="n">Elpon</em>, <em class="n">Ratik</em>, <em class="n">Karta</em> et <em class="n">Kayangel</em>, l'Ark de l'éternité.</p>
+${N("La liste exacte des sept Arks varie selon les traductions (Elpis ou Elpon, Akkarta ou Karta, Ortus ou Ortuus). Le wiki coréen recense même deux Arks « de la sagesse », probablement par erreur. Seule certitude : Kayangel est l'Ark de l'éternité, et elle sera la dernière retrouvée.")}
+<p>Aux côtés des dieux vivent les <em class="n">Lazenith</em>, peuple ailé qui habite les cieux d'Elgacia. Parmi eux, <em class="n">Beatrice</em> veille sur le monde depuis <em class="n">Trixion</em>, une faille hors de l'espace et du temps, sur l'ordre de Regulus lui-même. Elle n'agit pas. Elle observe. Et elle attend.</p>
+<p>Ce partage en sept est la clef de tout ce qui suivra. Les dieux le présentent comme une sagesse. Bien plus tard, au sommet d'Elgacia, quelqu'un osera suggérer que c'était aussi une peur.</p>`},
+{p:"p0",n:"Chapitre II",t:"Le Seigneur de l'Abîme",k:"Petrania trouve son maître, et le chaos apprend l'obéissance.",m:"crown",b:`
+<p>Petrania avait embrassé le chaos. Ses créatures se dévoraient, ses seigneurs se succédaient, aucun pouvoir n'y durait. Puis surgit <em class="n">Kazeros</em>, le Seigneur de l'Abîme. Il ne combattit pas le chaos : il le dompta, et fit naître de lui un ordre obscur, à l'image inversée de celui de Regulus.</p>
+<p>Un empire ne se tient pas sans généraux. Kazeros rassembla autour de lui des démons d'une puissance terrible, et confia à chacun une légion.</p>
+<h3>Les commandants de légion</h3>
+<p><em class="n">Thaemine</em> était le plus redoutable. On raconte qu'il avait conquis seul la moitié de Petrania. Lorsqu'il fit face à Kazeros, celui-ci, impressionné, lui offrit le commandement de la plus puissante des légions : la Légion des ténèbres. Thaemine accepta. Ses Chevaliers des ténèbres, peu nombreux, devinrent la force la plus crainte de l'armée démoniaque.</p>
+<p><em class="n">Brelshaza</em> fut l'architecte. C'est elle qui rallia tous les démons de Petrania sous la bannière de Kazeros, et qui pensait la guerre à la tête de la Légion fantôme. Avec <em class="n">Akkan</em>, que Kazeros nomma Seigneur de la corruption et de la décomposition à la tête de la Légion de la peste, elle passe pour la plus loyale de ses servantes.</p>
+<p><em class="n">Kakul-Saydon</em> n'obtint pas son rang par la force : Kazeros fut séduit par son éloquence et son audace, et lui confia la Légion du chaos. <em class="n">Vykas</em>, la Convoiteuse, incarne la jalousie et le désir ; on dit qu'elle enviait la faveur dont jouissait Brelshaza. Enfin <em class="n">Valtan</em> mène la Légion des bêtes démoniaques, une force brute que même la mort n'arrêtera pas.</p>
+<p>Six légions, donc, face aux sept dieux. Petrania avait désormais un ordre. Et un ordre, contrairement au chaos, peut se fixer un but. Celui de Kazeros était simple : la lumière d'Arkesia, et la relique qui la nourrit.</p>
+${N("Les noms changent entre la Corée et l'Occident : Brelshaza s'y nomme Abrelshud, Thaemine s'y nomme Kamen, Kazeros s'écrit parfois Cazeros. Ce livre suit les noms de la version occidentale.")}`},
+{p:"p0",n:"Chapitre III",t:"L'Âge de la guerre",k:"La faille s'ouvre, et le chaos se répand sur Arkesia.",m:"rift",b:`
+<p>Un jour, la distance qui séparait les deux mondes se rompit. Les chroniqueurs parlent de la <em class="n">Première Faille</em> : une déchirure par laquelle Petrania toucha Arkesia pour la première fois. Ce fut l'ouverture de l'âge de la guerre.</p>
+<p>Kazeros envahit Arkesia par la faille et y établit un règne de chaos. Les démons se répandirent sur des continents qui n'avaient jamais connu d'ennemi venu d'ailleurs. Les peuples découvraient en même temps l'horreur et leur propre faiblesse.</p>
+<p>La guerre ne fut pas seulement celle des démons. Les fragments de l'Ark attisaient aussi la convoitise des mortels. Un ordre de Sacria, que le récit officiel décrit comme malveillant, chercha à s'emparer des pièces de la relique. Cette ambition embrasa le monde, et dans le fracas, des êtres anciens s'éveillèrent : les <em class="n">Gardiens</em>, créatures colossales liées à la terre d'Arkesia elle-même.</p>
+<p>C'est aussi l'âge où apparaissent ceux que l'on appellera les <em class="n">Sidereals</em> (les Esther dans la version coréenne) : des héros mortels qui se dressent contre l'invasion de Petrania. Leurs noms deviendront des titres, et ces titres seront transmis aux générations suivantes.</p>
+${N("Les sources hésitent sur la chronologie exacte : certaines présentent une seule longue guerre, d'autres distinguent la Grande Guerre de la Guerre des Chaînes, sans s'accorder sur leur ordre. Le présent livre suit la trame du site officiel : invasion par la faille, puis scellement de Kazeros.")}
+<p>Le monde vacillait. Pour le sauver, il faudrait faire ce que les dieux avaient voulu empêcher : réunir la lumière de l'Ark.</p>`},
+{p:"p0",n:"Chapitre IV",t:"Les chaînes de lumière",k:"La Guerre des Chaînes, et le sommeil forcé du Seigneur de l'Abîme.",m:"chains",b:`
+<p>La bataille décisive porte un nom qui dit tout : la <em class="n">Guerre des Chaînes</em>. Kazeros et Thaemine fondirent ensemble sur Vairgrys. Face à eux se tenaient les Sidereals, soutenus par les Gardiens.</p>
+<p>Parmi ces héros, l'histoire retient <em class="n">Luterra</em>, le chef de guerre ; <em class="n">Sien</em>, maître de l'école Sihwa ; <em class="n">Galatur</em>, le forgeron légendaire ; et <em class="n">Kadan</em>, qui affronta Thaemine en personne. Lorsque Galatur apprit l'existence de la faille, il leva son marteau, le Fjorgin, malgré toutes les oppositions, et forgea les armes que porteraient les Sidereals.</p>
+<p>La lumière de l'Ark fut alors déployée. Elle enchaîna Kazeros, l'emprisonna, le cloua au monde qu'il voulait soumettre. Vaincu, le Seigneur de l'Abîme abandonna son corps : son âme s'enfuit vers Petrania. Les Sidereals scellèrent la dépouille et la transportèrent au cœur du <em class="n">mont Antares</em>, un volcan du continent de Kurzan. La faille fut refermée.</p>
+<p>Puis, comme à l'origine, les sept fragments de l'Ark furent à nouveau dispersés sur les sept continents. Personne ne devait plus pouvoir les réunir.</p>
+<p>Tous les démons ne regagnèrent pas Petrania. Ceux qui restèrent bloqués suivirent leur instinct jusqu'à Anikka, où ils se terrèrent. Et dans les vallées, certains Gardiens, souillés par le chaos, devinrent des menaces à leur tour. Sien lui-même suivit une énergie chaotique jusqu'à la vallée de Prisma, découvrit que le Gardien Luen en était la source, et tenta de le purifier plutôt que de le tuer.</p>
+<p>La guerre était gagnée. Mais un corps scellé n'est pas un corps détruit, et une âme en fuite n'est pas une âme vaincue.</p>`},
+{p:"p0",n:"Chapitre V",t:"Cinq siècles de paix",k:"Un roi fonde un royaume, et le monde oublie peu à peu sa peur.",m:"sword",b:`
+<p>Dans le sillage de l'invasion, le monde dut se reconstruire. À sa tête se tenait le héros de guerre <em class="n">Luterra</em>, celui qui avait mis fin à la Guerre des Chaînes. Il devint le roi fondateur du royaume qui porte encore son nom.</p>
+<p>Luterra est une nation de chevaliers. Ses astrologues observent l'Omnium, le grand espace, et lisent dans les étoiles le destin des hommes. C'est là que la mémoire de la guerre se conserva le mieux, et là aussi qu'elle s'émoussa le plus vite.</p>
+<p>Car la paix apporta ses propres poisons. L'Ark brisée avait laissé derrière elle un minerai rare et puissant, l'<em class="n">Arkesium</em>. Les nations l'accaparèrent aussitôt et en firent des armes. Les fragments eux-mêmes devinrent légende, puis rumeur, puis presque rien.</p>
+<p>Ailleurs, les peuples prospéraient chacun à leur manière : les prêtres de Rethramis entretenaient le culte de Regulus, Vern se donnait des reines, Arthetine se tournait vers la science, les Sylvains de Rohendel gardaient leurs forêts. Le titre de Sidereal, lui, se transmettait comme un héritage, de maître à disciple.</p>
+<p>Ainsi passèrent quelque cinq cents ans. Assez pour que les enfants des survivants ne croient plus aux démons. Pas assez pour que les démons oublient Arkesia.</p>
+${N("La durée de « cinq cents ans » de paix provient de résumés communautaires. Aucune source officielle consultée ne la date précisément.")}`},
+{p:"p1",n:"Chapitre VI",t:"L'éveil de l'aventurier",k:"Une voix depuis Trixion, et un héros sans nom qui se met en route.",m:"portal",b:`
+<p>Notre héros n'a pas de nom fixe. Il est guerrier, mage, artiste martial, tireur ou assassin, selon celui qui tient sa plume. Ce qui compte, c'est l'appel qu'il reçoit.</p>
+<p>Depuis Trixion, Beatrice l'observe. Elle a vu les signes : l'Ark s'agite, Petrania se réveille, et les légions de Kazeros recommencent à chercher les fragments dispersés. Il faut que quelqu'un les retrouve avant elles. Ce quelqu'un, ce sera l'aventurier.</p>
+<p>La route commence à <em class="n">Rethramis</em>, terre fondée par les prêtres qui vénèrent Regulus, dieu de la lumière, et s'opposent au dieu du chaos. C'est là que l'aventurier croise <em class="n">Armen</em>, prêtre itinérant et guérisseur réputé, qui recherche lui aussi les fragments de l'Ark. Leur compagnonnage sera l'un des plus longs du voyage.</p>
+<p>Mais une ombre plane déjà sur ces premiers pas. <em class="n">Kharmine</em> est l'antagoniste de ce premier acte, de Rethramis jusqu'à l'est de Luterra. Ses manœuvres guident les démons vers les reliques que l'aventurier tente de protéger.</p>
+<p>Armen, lui, porte un secret. Sous l'habit du prêtre coule le sang des <em class="n">Delain</em>, ces êtres au sang démoniaque. Son histoire s'achèvera tragiquement, quand la rage qu'il contient finira par l'emporter.</p>
+<p>L'aventurier ne le sait pas encore. Il sait seulement qu'il y a sept fragments à trouver, un monde entier à traverser, et que l'ennemi a déjà une longueur d'avance.</p>`},
+{p:"p1",n:"Chapitre VII",t:"Les royaumes des hommes",k:"Luterra, Vern, Arthetine : couronnes, intrigues et machines.",m:"castle",b:`
+<p>Le chemin conduit à <em class="n">Luterra</em>, le royaume fondé par le héros de la Guerre des Chaînes. L'aventurier y rencontre le prince <em class="n">Thirain</em>, droit et incorruptible, héritier d'une lignée qui porte le poids d'une légende. Thirain deviendra lui-même Sidereal, et l'un des alliés les plus fidèles de l'aventurier.</p>
+<p>À l'est de Luterra s'achève le premier acte et la traque de Kharmine. Mais la menace ne fait que changer de visage. Partout, des cultes, des traîtres et des démons dissimulés se disputent les traces de l'Ark.</p>
+<p>Plus au nord s'étend <em class="n">Vern</em>, gouvernée par la reine <em class="n">Ealyn</em>. Elle paraît à peine sortie de l'adolescence, et se montre royale, gracieuse et miséricordieuse, mais moins sûre d'elle qu'elle ne veut le laisser paraître. Vern sera l'un des cœurs de l'alliance contre les démons, et l'un de leurs premiers champs de bataille.</p>
+<p>À <em class="n">Arthetine</em>, nation de savants et d'inventeurs, la foi cède la place à la science. On y étudie l'Arkesium, on y bâtit des machines, et l'on y regarde l'Ark comme une énergie à comprendre plutôt qu'une relique à adorer.</p>
+<p>Dans ces royaumes, l'aventurier apprend une leçon amère : les démons ne sont pas les seuls à vouloir l'Ark. Chaque couronne voit dans les fragments un moyen de puissance. Et chaque fragment retrouvé attire de nouveaux ennemis.</p>`},
+{p:"p1",n:"Chapitre VIII",t:"Terres anciennes, gardiens vivants",k:"D'Anikka à Rohendel, les Sidereals se rassemblent.",m:"tree",b:`
+<p>Le voyage s'élargit. À <em class="n">Tortoyk</em>, île portée par le dos d'une tortue géante, vivent les Mokoko, petits êtres ronds qui deviendront la mascotte malgré eux de toute l'aventure. À <em class="n">Anikka</em>, terre florissante et mystérieuse où s'étaient réfugiés les démons de la Guerre des Chaînes, l'aventurier croise <em class="n">Wei</em>, combattant qui a hérité du nom de Sidereal. Wei a vengé son maître Dochul ; il est désormais prêt à sauver le monde.</p>
+<p>Le froid de <em class="n">Shushire</em>, les forges de <em class="n">Yorn</em>, les terres ravagées de <em class="n">Feiton</em>, les îles de <em class="n">Punika</em> : chaque continent garde un fragment, une légende, ou une blessure de l'ancienne guerre.</p>
+<h3>Rohendel, les reines jumelles</h3>
+<p>Dans les forêts de <em class="n">Rohendel</em> règne le peuple sylvain. Son histoire est celle de deux sœurs, <em class="n">Azena</em> et <em class="n">Inanna</em>. Lorsque le continent s'effondra, Inanna sacrifia son propre corps pour le sauver. Depuis, les deux reines partagent une seule enveloppe. Azena, ou Inanna, selon qui parle, est reine des Sylvains et Sidereal.</p>
+<h3>Le cercle des Sidereals</h3>
+<p>Peu à peu, les héros se rassemblent. Les Sidereals connus de cette époque sont <em class="n">Azena/Inanna</em>, le prince <em class="n">Thirain</em>, <em class="n">Wei</em>, <em class="n">Nineveh</em>, une Lazenith qui combat sur terre là où Beatrice reste enfermée à Trixion, <em class="n">Kadan</em>, le premier Tueur de Gardiens, <em class="n">Balthorr</em> et <em class="n">Shandi</em>, dont l'arme Annihilation sera reforgée en lance.</p>
+${N("Les intrigues de chaque continent sont trop nombreuses pour ce livre. Seuls les fils qui touchent l'Ark et la guerre contre Kazeros sont retenus ici.")}`},
+{p:"p1",n:"Chapitre IX",t:"Le retour des légions",k:"Au sud de Vern, l'invasion commence.",m:"banners",b:`
+<p class="epi">« Je suis Vykas, commandante de la Légion de la convoitise. Je t'envie. Je te veux. Viens à moi. Je te tuerai dans l'extase. »</p>
+<p>Ce que tout le monde craignait arrive au sud de Vern : l'invasion démoniaque recommence. Les commandants de légion, que l'on croyait relégués aux légendes, foulent de nouveau le sol d'Arkesia.</p>
+<p><em class="n">Valtan</em> ouvre la marche. Son âme errait dans l'abîme ; c'est Akkan qui, de ses pouvoirs, en recousit les lambeaux pour lui rendre la vie. <em class="n">Vykas</em> le suit, avide de tout ce qu'elle voit. Puis viennent <em class="n">Kakul-Saydon</em> et sa Légion du chaos, et <em class="n">Brelshaza</em>, le cerveau de la Légion fantôme, qui joue avec la mémoire et l'illusion.</p>
+<p><em class="n">Akkan</em>, le seigneur de la peste, répand la corruption. Et enfin <em class="n">Thaemine</em>, le roi des ténèbres. Son retour s'annonce par des « jours sombres » : à Luterra, Thirain enquête sur d'étranges phénomènes, et l'aventurier comprend que le plus puissant des commandants n'a jamais cessé de préparer son retour.</p>
+<p>Ces affrontements, les joueurs les vivent dans les raids de légion. Chacun est une page de la même guerre : abattre un à un les bras de Kazeros, pour que le corps ne puisse jamais se relever.</p>
+${N("La citation de Vykas reprend la présentation officielle du raid (traduction libre).")}`},
+{p:"p1",n:"Chapitre X",t:"Elgacia, l'Ark perdue",k:"Au-dessus des nuages, la vérité sur l'Ark, et le sens du mot « perdue ».",m:"wings",b:`
+<p>Il reste un fragment, le dernier : <em class="n">Kayangel</em>, l'Ark de l'éternité. Pour le trouver, l'aventurier, accompagné de Kadan et de Nineveh, s'élève jusqu'à <em class="n">Elgacia</em>, le continent céleste où vivent les Lazenith.</p>
+<p>Elgacia est en crise. Et cette crise porte un nom : <em class="n">Lauriel</em>. Dans un passé lointain, Lauriel trouva un cube capable d'explorer les possibles. Il s'en servit encore et encore, rejouant le destin, cherchant l'issue qui sauverait son peuple. Chaque tentative échoua. Certaines s'achevèrent par l'effondrement d'Elgacia, d'autres par sa propre mort.</p>
+<p>Depuis Trixion, Beatrice observait ces boucles. Elle les jugeait fautives, et pourtant elles rapprochaient pas à pas le héros de la vérité.</p>
+<p>Car Lauriel révèle ce que les dieux taisaient. Regulus n'a jamais pardonné aux Lazenith, et n'a jamais eu l'intention de le faire. Et s'il a divisé l'Ark en sept, ce n'est pas seulement par sagesse : c'est par peur, la peur qu'une relique aussi puissante ne détruise le monde qu'elle avait servi à créer.</p>
+<p>L'Ark que porte Lauriel est la clef. C'est elle, l'<em class="n">Ark perdue</em>, celle qui donne son nom à toute l'histoire. L'aventurier remet enfin Kayangel à Beatrice, et celle-ci lui dévoile la vérité sur le monde et sur l'Ark.</p>
+<p>La quête des sept fragments est achevée. Mais la vérité qu'elle révèle ne rassure personne : les dieux ont menti par omission, et Kazeros, lui, n'a jamais cessé d'attendre.</p>
+${N("Ce chapitre s'appuie surtout sur les résumés du wiki coréen, dont les noms varient (Lauriel, Rauriel ; Lupeon pour Regulus). Le directeur du jeu rappelle que l'essentiel du lore passe par les cinématiques : à vivre en jeu.")}`},
+{p:"p2",n:"Chapitre XI",t:"Voldis, la Tour d'ivoire",k:"Des mortels contre l'immortel, et une tour bâtie par ceux qui ont perdu la foi.",m:"tower",b:`
+<p>Après Elgacia, la guerre change de nature. À <em class="n">Voldis</em>, l'aventurier découvre une terre marquée par le chagrin des mortels qui luttent contre des êtres immortels. Ses figures centrales sont <em class="n">Zeherade</em> et <em class="n">Mariu</em>, et son cœur est la <em class="n">Tour du Sage</em>.</p>
+<p>Voldis garde aussi la mémoire de Sacria, la terre sainte, et de la <em class="n">Tour d'ivoire</em> : une tour du savoir bâtie par ceux qui avaient perdu la foi. Quand les dieux se taisent, certains cherchent la vérité dans la connaissance. Ce choix a un prix.</p>
+<p>Dans la tour sommeillait <em class="n">Lazaram</em>, scellé. Libéré, il invoque des Gardiens du chaos, et la Tour d'ivoire se gorge de désordre. <em class="n">Behemoth</em>, colosse de Petrania, reçoit l'ordre de mater ce trouble. Au sommet de la tour, l'aventurier et le groupe de Mariu affrontent la bête et ses Gardiens.</p>
+<p>Voldis pose la question qui traversera toute la fin du récit : que peuvent des mortels quand les dieux comme les démons les dépassent ? La réponse, Arkesia va devoir la trouver à Kurzan.</p>
+${N("Les détails de Voldis proviennent en partie de wikis de fans dont l'orthographe diffère de la version officielle (Rajaram, Lacaesus). Le récit ci-dessus retient la version la plus recoupée.")}`},
+{p:"p2",n:"Chapitre XII",t:"Kurzan, le volcan s'éveille",k:"Là où gît le corps de Kazeros, toutes les armées d'Arkesia se donnent rendez-vous.",m:"volcano",b:`
+<p>Tout ramène à <em class="n">Kurzan</em>. C'est là, sous le mont Antares, que les Sidereals avaient scellé le corps de Kazeros cinq siècles plus tôt. C'est là que se jouent les scènes finales.</p>
+<p>Le continent se découvre en deux temps, au sud puis au nord. Les <em class="n">forces alliées d'Arkesia</em> s'y rassemblent : Rohendel, Luterra, Vern, tous ceux qui ont croisé la route de l'aventurier. Mais l'alliance est fragile. Des factions locales se déchirent, les prêtres et les armées s'opposent, et de vieilles fautes resurgissent.</p>
+<p>Au nord, un rituel de résurrection tourne au piège. Kazeros attendait ce moment. L'aventurier parvient à raviver une flamme que l'on croyait éteinte, mais l'ennemi en profite : le Seigneur de l'Abîme revient.</p>
+<p>Dans son ombre agit <em class="n">Echidna</em>, la Maîtresse convoiteuse. Son mystère est l'un des plus troublants du récit : selon les développeurs, la véritable Echidna serait morte depuis longtemps, et son corps habité par des êtres qui existent depuis le commencement.</p>
+${N("Les événements de Kurzan nord sont résumés à partir du wiki coréen et restent ambigus dans les sources consultées. La révélation sur Echidna vient d'une diffusion en direct de l'ancien directeur (janvier 2026).")}`},
+{p:"p2",n:"Chapitre XIII",t:"Le raid de Kazeros",k:"Quatre actes et un dernier jour pour abattre le Seigneur de l'Abîme.",m:"gate",b:`
+<p>La dernière guerre se raconte en actes, comme une tragédie. Chaque acte abat un pilier de l'empire de Kazeros.</p>
+<ol class="tl">
+<li><span>Acte I</span><p><b>Aegir</b>. Premier assaut, premier commandant tombé sur la route de l'Abîme.</p></li>
+<li><span>Acte II</span><p><b>Brelshaza</b>. La stratège de la Légion fantôme, celle qui avait uni Petrania, livre son dernier combat.</p></li>
+<li><span>Acte III</span><p><b>Mordum</b>. Le gardien final du troisième acte.</p></li>
+<li><span>Acte IV</span><p><b>La Forteresse de la destruction</b>. Au cœur de Diaspero, Echidna la Convoiteuse et Armoche, la Sentinelle de l'Abîme.</p></li>
+<li><span>Dernier jour</span><p><b>Dénouement</b>. Kazeros lui-même, sous ses deux formes : Seigneur de l'Abîme, puis Archidémon.</p></li>
+</ol>
+<p>Au terme du Dénouement, Kazeros est vaincu. Mais il ne meurt pas. Comme lors de la Guerre des Chaînes, il échappe à la fin qu'on lui destinait et se retire là où tout a commencé pour lui : Petrania.</p>
+<p>Détail rare : la fin de l'ultime acte diffère selon que l'on joue le raid en mode normal ou difficile. C'est la seule fois où le récit se dédouble ainsi.</p>
+${N("Le raid épique de Behemoth et le raid d'Echidna ne font pas partie des actes de Kazeros proprement dits, même s'ils y conduisent.")}`},
+{p:"p2",n:"Chapitre XIV",t:"Face aux confins de l'Abîme",k:"Petrania, le dernier combat, et la fin de la première partie.",m:"dawn",b:`
+<p>Le récit reprend juste après la dernière scène du Dénouement. Cette fois, ce n'est pas Kazeros qui vient à Arkesia : c'est l'aventurier qui descend en Petrania, au bout de l'Abîme.</p>
+<p>Acculé, Kazeros tente une ultime lutte. Il rassemble la puissance du chaos qu'il avait longtemps contenue, et y ajoute celle de l'ordre. Le Seigneur de l'Abîme devient, l'espace d'un instant, ce que Regulus avait voulu séparer : la lumière et la nuit dans une même main.</p>
+<p>C'est avec la puissance de l'Ark que l'aventurier porte le coup final. La relique que les dieux avaient divisée par peur, réunie par un mortel, met fin au règne de Kazeros.</p>
+<p>La quête principale porte un titre qui résume tout le livre : <em class="n">« Volonté héritée »</em>. Ce que Luterra, Sien, Galatur et Kadan avaient commencé, l'aventurier l'achève.</p>
+<p>Ainsi se clôt la première partie de Lost Ark : sortie en Corée à la fin de 2025 sous le titre « Celui qui affronta les confins de l'Abîme », et en Occident le 11 mars 2026 avec la mise à jour « Ends of the Abyss ».</p>
+${N("Les éditeurs n'ont volontairement pas détaillé la conclusion. Le récit du coup final avec la puissance de l'Ark vient du wiki coréen. La quête se joue en épisodes quotidiens : c'est en jeu qu'il faut la vivre.")}`},
+{p:"p2",n:"Épilogue",t:"Au-delà, la mer d'Aldebaran",k:"Une page se tourne, une autre attend.",m:"waves",b:`
+<p>Kazeros est tombé. Les sept fragments de l'Ark ont rempli leur office. Les Sidereals peuvent enfin pleurer leurs morts.</p>
+<p>Mais Arkesia n'est pas un monde qui dort longtemps. Les questions restent ouvertes : que voulait vraiment Regulus ? Qui habite le corps d'Echidna ? Que reste-t-il de Petrania sans son maître ?</p>
+<p>Les sources communautaires évoquent pour la seconde partie un nouveau décor : la mer d'<em class="n">Aldebaran</em>, du nom du dieu de la vie, avec ses continents, parmi lesquels Sacria et Arok. Sacria, la terre sainte dont l'ordre avait convoité l'Ark à l'âge de la guerre. L'histoire semble vouloir revenir à ses origines.</p>
+${N("La seconde partie n'est évoquée ici que d'après des wikis communautaires. Rien n'en est confirmé dans les sources officielles consultées.")}
+<p>Le livre se referme ici. L'aventurier, lui, a déjà repris la route.</p>`},
+{p:"p3",n:"Annexe A",t:"Dramatis personae",k:"Qui est qui dans les chroniques d'Arkesia.",m:"scroll",x:"people"},
+{p:"p3",n:"Annexe B",t:"Chronologie",k:"Les âges d'Arkesia en une page.",m:"scroll",x:"time"},
+{p:"p3",n:"Annexe C",t:"Noms et traductions",k:"Un même personnage, plusieurs noms.",m:"scroll",x:"names"},
+{p:"p3",n:"Annexe D",t:"Sources",k:"Où ce livre a puisé.",m:"scroll",x:"src"}
+];
+const PEOPLE=[
+["Regulus","Dieu de l'ordre et de la lumière","Créateur suprême. Façonne Arkesia et Petrania, engendre les sept dieux et divise l'Ark en sept."],
+["Les sept dieux","Panthéon d'Arkesia","Gienah, Antares, Procyon, Arcturus, Sceptrum, Aldebaran et Sirius, chacun gardien d'un fragment de l'Ark."],
+["Beatrice","Lazenith, à Trixion","Observe le monde depuis une faille hors du temps, sur l'ordre de Regulus. Reçoit enfin Kayangel."],
+["Nineveh","Lazenith, Sidereal","Libre de combattre sur terre, elle accompagne l'aventurier jusqu'à Elgacia."],
+["Lauriel","Lazenith d'Elgacia","Porteur de l'Ark perdue. A rejoué le destin grâce à un cube, sans jamais réussir à sauver son peuple."],
+["Luterra","Sidereal, roi fondateur","Héros de la Guerre des Chaînes, fondateur du royaume de Luterra."],
+["Thirain","Prince de Luterra, Sidereal","Droit et incorruptible. Allié de l'aventurier, il enquête sur le retour de Thaemine."],
+["Kadan","Sidereal","Le premier Tueur de Gardiens. A affronté Thaemine pendant la Guerre des Chaînes."],
+["Galatur","Sidereal, forgeron","A forgé les armes des Sidereals avec son marteau, le Fjorgin."],
+["Sien","Sidereal, école Sihwa","A tenté de purifier le Gardien Luen plutôt que de l'abattre."],
+["Wei","Sidereal d'Anikka","A vengé son maître Dochul avant d'hériter du nom de Sidereal."],
+["Azena et Inanna","Reines de Rohendel","Deux sœurs dans un seul corps depuis le sacrifice d'Inanna."],
+["Shandi","Sidereal","Son arme, Annihilation, sera reforgée en lance."],
+["Ealyn","Reine de Vern","Royale et miséricordieuse, moins sûre d'elle qu'elle ne le montre."],
+["Armen","Prêtre itinérant","Compagnon des premiers chapitres, porteur d'un sang Delain qui finira par le perdre."],
+["Kazeros","Seigneur de l'Abîme","Maître de Petrania. Scellé sous le mont Antares, revenu à Kurzan, vaincu en Petrania.",1],
+["Thaemine","Légion des ténèbres","Le plus puissant des commandants, conquérant de la moitié de Petrania.",1],
+["Brelshaza","Légion fantôme","A uni les démons sous Kazeros. Son nom coréen est Abrelshud.",1],
+["Akkan","Légion de la peste","Seigneur de la corruption, il a recousu l'âme de Valtan.",1],
+["Vykas","Légion de la convoitise","Jalouse de la faveur de Brelshaza.",1],
+["Kakul-Saydon","Légion du chaos","Promu pour son éloquence et son audace.",1],
+["Valtan","Légion des bêtes démoniaques","Revenu de l'abîme grâce à Akkan.",1],
+["Echidna","Maîtresse convoiteuse","Son corps serait habité par des êtres présents depuis le commencement.",1],
+["Kharmine","Antagoniste du premier acte","Ombre qui guide les démons de Rethramis jusqu'à l'est de Luterra.",1]
+];
+const TIME=[
+["Origine","<b>La création.</b> Regulus façonne Arkesia, monde de l'ordre, et Petrania, monde du chaos."],
+["Âge des dieux","<b>Les Sept et l'Ark.</b> Sept dieux reçoivent chacun un fragment de l'Ark, dispersée sur le monde."],
+["Âge des ténèbres","<b>Kazeros</b> impose un ordre obscur à Petrania et lève six légions."],
+["Âge de la guerre","<b>La Première Faille.</b> Invasion d'Arkesia, convoitise de l'Ark, éveil des Gardiens et des Sidereals."],
+["Guerre des Chaînes","<b>Kazeros enchaîné</b> par la lumière de l'Ark. Son corps est scellé sous le mont Antares."],
+["≈ 500 ans","<b>La paix de Luterra.</b> Royaumes, Arkesium, oubli progressif."],
+["Le présent","<b>La quête des Arks.</b> De Rethramis à Elgacia, l'aventurier réunit les sept fragments."],
+["Le présent","<b>Voldis et Kurzan.</b> La Tour d'ivoire, puis le retour de Kazeros au volcan."],
+["Fin 2025 · 2026","<b>Raid de Kazeros et Petrania.</b> Chute du Seigneur de l'Abîme, fin de la première partie."]
+];
+const NAMES=[["Regulus","Lupeon"],["Arkesia","Akrasia"],["Zosma","Igharam"],["Kazeros","Cazeros"],["Brelshaza","Abrelshud"],["Thaemine","Kamen"],["Sidereals","Esther"],["Elgacia","Elgasia"],["Lazenith","Lazenis"]];
+const SRC=[
+["Sources officielles",[
+["playlostark.com/en-us/game/story","A Saga of Light (histoire officielle)"],
+["playlostark.com/en-us/news/articles/tales-of-arkesia-luterra","Tales of Arkesia : Luterra"],
+["playlostark.com/en-us/news/articles/tales-of-arkesia-anikka","Tales of Arkesia : Anikka"],
+["playlostark.com/en-us/news/articles/saga-of-thaemine","The Saga of Thaemine"],
+["playlostark.com/en-us/news/articles/creating-voldis","Creating Voldis"],
+["playlostark.com/en-gb/news/articles/elgacia-lore-interview-with-gold-river","Entretien Elgacia avec Gold River"],
+["playlostark.com/news/articles/lost-ark-academy-valtan","Lost Ark Academy : Valtan"],
+["playlostark.com/en-us/news/articles/lost-ark-academy-preparing-for-vykas","Lost Ark Academy : Vykas"],
+["playlostark.com/en-us/news/articles/designing-horror-bosses","Developing Horror Bosses (Akkan)"],
+["playlostark.com/en-us/game/releases/day-of-prophecy","Day of Prophecy"],
+["playlostark.com/en-us/game/releases/fog-of-diaspero","Fog of Diaspero"],
+["playlostark.com/en-gb/news/articles/ends-of-the-abyss","Ends of the Abyss, notes de version"],
+["newsroom.smilegate.com/eng/1768978653","Smilegate : l'épisode final (déc. 2025)"]]],
+["Wikis communautaires",[
+["lostark.fandom.com/wiki/Arkesia","Lost Ark Wiki : Arkesia"],
+["lostark.fandom.com/wiki/Regulus","Lost Ark Wiki : Regulus"],
+["lostark.fandom.com/wiki/Chain_War","Lost Ark Wiki : Chain War"],
+["lostark.fandom.com/wiki/Sidereals","Lost Ark Wiki : Sidereals"],
+["lostark.fandom.com/wiki/Category:Arks","Lost Ark Wiki : Arks"],
+["lostark.wiki.fextralife.com/Lore","Fextralife : Lore"],
+["en.namu.wiki/w/%EC%95%84%ED%81%AC(%EB%A1%9C%EC%8A%A4%ED%8A%B8%EC%95%84%ED%81%AC)","NamuWiki : Ark"],
+["en.namu.wiki/w/%EB%A1%9C%EC%8A%A4%ED%8A%B8%EC%95%84%ED%81%AC/%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%97%98%EA%B0%80%EC%8B%9C%EC%95%84","NamuWiki : Elgacia"],
+["en.namu.wiki/w/%EB%A1%9C%EC%8A%A4%ED%8A%B8%EC%95%84%ED%81%AC/%EC%8A%A4%ED%86%A0%EB%A6%AC/%EC%BF%A0%EB%A5%B4%EC%9E%94%20%EB%B6%81%EB%B6%80","NamuWiki : Kurzan nord"],
+["en.namu.wiki/w/%EC%B9%B4%EC%A0%9C%EB%A1%9C%EC%8A%A4%20%EB%A0%88%EC%9D%B4%EB%93%9C","NamuWiki : Raid de Kazeros"],
+["en.namu.wiki/w/%EC%97%90%ED%82%A4%EB%93%9C%EB%82%98(%EB%A1%9C%EC%8A%A4%ED%8A%B8%EC%95%84%ED%81%AC)","NamuWiki : Echidna"],
+["tvtropes.org/pmwiki/pmwiki.php/VideoGame/LostArk","TV Tropes : Lost Ark"]]],
+["Presse et articles",[
+["massivelyop.com/2024/03/20/smilegate-surveils-the-astrological-features-of-lost-arks-in-game-lore/","Massively OP : les dieux et les étoiles"],
+["www.gamerstemple.com/featured-article/1681/astrology-day","Gamers' Temple : Astrology Day"],
+["www.millenium.org/news/383077.html","Millenium : Histoire de Lost Ark"],
+["www.millenium.org/news/383118.html","Millenium : les commandants de légion"],
+["www.invenglobal.com/lostark/card/3200020/galatur","Inven Global : Galatur"],
+["www.mmorpg.com/interviews/interview-lost-ark-thaemine-raid-weaves-complex-mechanics-and-narrative-together-2000131331","MMORPG.com : entretien Thaemine"],
+["opencritic.com/news/27786/lost-ark-kazeros-story-concludes-in-march-update","OpenCritic : conclusion de Kazeros"],
+["mmohuts.com/news/lost-arks-ends-of-the-abyss-update-is-live-with-the-kazeros-finale-and-easier-guardian-raids","MMOHuts : Ends of the Abyss"]]]
+];
+const ROM=["0","I","II","III","IV","V","VI","VII","VIII","IX","X","XI","XII","XIII","XIV","XV","XVI"];
+
+/* medallions */
+const G="var(--gold)",A="var(--ark)",C="var(--chaos)",I="var(--ink)",S="var(--surf)";
+const star=(x,y,r,f)=>{let d="";for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,rr=i%2?r*.38:r;d+=(i?"L":"M")+(x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${f}"/>`};
+const M={
+star:()=>{let s="";for(let i=0;i<16;i++){const a=i*Math.PI/8,l=i%2?40:62;s+=`<line x1="100" y1="100" x2="${100+l*Math.cos(a)}" y2="${100+l*Math.sin(a)}" stroke="${A}" stroke-width="${i%2?1.5:3}" stroke-linecap="round"/>`}return s+`<circle cx="100" cy="100" r="18" fill="${A}"/><circle cx="100" cy="100" r="9" fill="${S}"/>`},
+seven:()=>{const p=[[52,120],[72,82],[100,70],[128,84],[146,118],[118,140],[86,138]];let s=`<path d="M${p.map(q=>q.join(",")).join("L")}Z" fill="none" stroke="${G}" stroke-width="1.2" stroke-dasharray="3 4"/>`;p.forEach((q,i)=>s+=star(q[0],q[1],i==2?14:10,i==2?A:I));return s},
+crown:()=>`<path d="M48 128 L58 74 L80 104 L100 58 L120 104 L142 74 L152 128 Z" fill="${I}"/><path d="M58 74 Q40 56 46 36 Q60 58 70 74Z M142 74 Q160 56 154 36 Q140 58 130 74Z" fill="${C}"/><ellipse cx="100" cy="116" rx="16" ry="8" fill="${C}"/><circle cx="100" cy="116" r="4" fill="${S}"/><rect x="48" y="132" width="104" height="10" rx="3" fill="${I}"/>`,
+rift:()=>`<path d="M100 34 L88 70 L110 84 L84 118 L104 130 L92 168" fill="none" stroke="${C}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 34 L88 70 L110 84 L84 118 L104 130 L92 168" fill="none" stroke="${S}" stroke-width="2.5" stroke-linejoin="round"/>`+[[54,60],[146,70],[60,140],[150,136]].map(q=>star(q[0],q[1],7,A)).join(""),
+chains:()=>{let s=`<path d="M64 142 L100 86 L136 142Z" fill="${I}"/><path d="M92 98 L100 86 L108 98 L102 96 L100 102 L98 96Z" fill="${C}"/>`;for(let i=0;i<12;i++){const a=i*Math.PI/6,x=100+58*Math.cos(a),y=100+58*Math.sin(a);s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="10" ry="5.5" fill="none" stroke="${A}" stroke-width="3.5" transform="rotate(${i*30+(i%2?0:90)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}return s},
+sword:()=>`<path d="M100 40 L108 54 L106 128 L94 128 L92 54Z" fill="${A}"/><rect x="74" y="128" width="52" height="8" rx="3" fill="${G}"/><rect x="96" y="136" width="8" height="24" fill="${I}"/><circle cx="100" cy="164" r="6" fill="${G}"/>`,
+portal:()=>{let s=`<ellipse cx="100" cy="100" rx="36" ry="54" fill="none" stroke="${A}" stroke-width="4"/><ellipse cx="100" cy="100" rx="22" ry="38" fill="none" stroke="${A}" stroke-width="1.5" stroke-dasharray="4 5"/>`;for(let i=0;i<12;i++){const a=i*Math.PI/6;s+=`<line x1="${100+46*Math.cos(a)}" y1="${100+64*Math.sin(a)}" x2="${100+56*Math.cos(a)}" y2="${100+74*Math.sin(a)}" stroke="${G}" stroke-width="2" stroke-linecap="round"/>`}return s+`<path d="M100 152 L100 168" stroke="${I}" stroke-width="3"/>`},
+castle:()=>`<path d="M46 150 V96 h12 v-8 h8 v8 h8 V70 h10 v-8 h8 v8 h10 v-8 h8 v8 h10 v26 h8 v-8 h8 v8 h12 v54Z" fill="${I}"/><path d="M92 150 v-24 a8 8 0 0 1 16 0 v24Z" fill="${S}"/><path d="M100 62 V36 L118 42 L100 48" fill="${A}"/>`,
+tree:()=>`<path d="M96 160 L98 112 L102 112 L104 160Z" fill="${I}"/><circle cx="100" cy="84" r="34" fill="${A}"/><circle cx="72" cy="100" r="20" fill="${A}" opacity=".75"/><circle cx="128" cy="100" r="20" fill="${A}" opacity=".75"/><path d="M60 160 Q100 148 140 160" stroke="${G}" stroke-width="2" fill="none"/>`,
+banners:()=>{let s="";for(let i=0;i<6;i++){const x=42+i*24;s+=`<path d="M${x} 50 h18 v86 l-9 -10 l-9 10Z" fill="${i%2?I:C}"/><line x1="${x-3}" y1="50" x2="${x+21}" y2="50" stroke="${G}" stroke-width="3"/>`}return s},
+wings:()=>`<path d="M96 104 C70 70 40 66 24 74 C46 82 54 92 60 100 C44 98 34 104 28 112 C50 110 64 116 74 120 C62 124 56 132 54 140 C72 132 86 122 96 112Z" fill="${A}"/><path d="M104 104 C130 70 160 66 176 74 C154 82 146 92 140 100 C156 98 166 104 172 112 C150 110 136 116 126 120 C138 124 144 132 146 140 C128 132 114 122 104 112Z" fill="${A}"/><path d="M100 82 L116 92 L116 112 L100 122 L84 112 L84 92Z" fill="${G}"/><path d="M100 82 L116 92 L100 102 L84 92Z" fill="${I}" opacity=".35"/>`,
+tower:()=>`<path d="M84 160 L90 70 L100 44 L110 70 L116 160Z" fill="${I}"/><rect x="96" y="84" width="8" height="12" rx="4" fill="${S}"/><rect x="96" y="112" width="8" height="12" rx="4" fill="${S}"/>`+star(140,62,9,A)+star(62,80,6,A)+`<path d="M60 160 H140" stroke="${G}" stroke-width="2"/>`,
+volcano:()=>`<path d="M40 156 L84 84 H116 L160 156Z" fill="${I}"/><path d="M84 84 Q92 96 100 86 Q108 98 116 84Z" fill="${C}"/><path d="M96 84 Q90 60 100 40 Q104 62 112 50 Q110 70 104 84Z" fill="${C}"/><path d="M92 96 L88 122 L96 112 L94 140" stroke="${C}" stroke-width="3" fill="none"/>`,
+gate:()=>`<path d="M58 160 V92 a42 42 0 0 1 84 0 V160" fill="none" stroke="${I}" stroke-width="10"/><path d="M72 160 V96 a28 28 0 0 1 56 0 V160Z" fill="${C}"/><path d="M100 72 V160" stroke="${S}" stroke-width="2" opacity=".6"/>`+star(100,52,8,G),
+dawn:()=>{let s=`<path d="M40 130 a60 60 0 0 1 120 0Z" fill="${A}"/>`;for(let i=0;i<9;i++){const a=Math.PI+i*Math.PI/8;s+=`<line x1="${100+70*Math.cos(a)}" y1="${130+70*Math.sin(a)}" x2="${100+84*Math.cos(a)}" y2="${130+84*Math.sin(a)}" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`}return s+`<rect x="36" y="130" width="128" height="4" fill="${I}"/><path d="M60 150 l8 -8 l8 8 l-8 8Z M92 154 l8 -8 l8 8 l-8 8Z M124 150 l8 -8 l8 8 l-8 8Z" fill="${C}" opacity=".7"/>`},
+waves:()=>{let s="";for(let r=0;r<3;r++){let d=`M36 ${118+r*16}`;for(let i=0;i<8;i++)d+=` q8 -10 16 0`;s+=`<path d="${d}" fill="none" stroke="${A}" stroke-width="3" opacity="${1-r*.25}"/>`}return s+star(100,72,16,G)+star(140,54,6,I)+star(62,58,5,I)},
+scroll:()=>`<rect x="58" y="48" width="84" height="104" rx="6" fill="none" stroke="${I}" stroke-width="4"/><path d="M72 74 H128 M72 92 H128 M72 110 H118 M72 128 H108" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`
+};
+const medal=(m)=>`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="${S}" stroke="${G}" stroke-width="1.5"/><circle cx="100" cy="100" r="88" fill="none" stroke="${G}" stroke-width=".8" stroke-dasharray="2 5"/>${(M[m]||M.scroll)()}</svg>`;
+
+/* colour plates, one per narrative chapter */
+function kit(k){
+  let s=k*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647;const defs=[];const id=n=>`p${k}${n}`;
+  const lin=(n,st,x2=0,y2=1)=>{defs.push(`<linearGradient id="${id(n)}" x1="0" y1="0" x2="${x2}" y2="${y2}">${st.map((c,j)=>`<stop offset="${(j/(st.length-1)).toFixed(2)}" stop-color="${c}"/>`).join("")}</linearGradient>`);return `url(#${id(n)})`};
+  const glow=(n,c,o=.6)=>{defs.push(`<radialGradient id="${id(n)}"><stop offset="0" stop-color="${c}" stop-opacity="${o}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`);return `url(#${id(n)})`};
+  const ridge=(b,a,f,fr=1,jag=.25,op=1)=>{const p1=r()*6,p2=r()*6,p3=r()*6;let d=`M-10 880 L-10 ${b}`;for(let x=-10;x<=610;x+=10){const y=b-a*(.55*Math.sin(x*.011*fr+p1)+.3*Math.sin(x*.027*fr+p2)+jag*Math.sin(x*.09*fr+p3)+(r()-.5)*jag*.5);d+=` L${x} ${y.toFixed(1)}`}return `<path d="${d} L610 880Z" fill="${f}" opacity="${op}"/>`};
+  const peaks=(b,a,f,op=1)=>{let d=`M-20 880 L-20 ${b}`,x=-20,up=true;while(x<640){x+=26+r()*48;const y=up?b-a*(.45+r()*.55):b-a*r()*.22;d+=` L${x.toFixed(0)} ${y.toFixed(0)}`;up=!up}return `<path d="${d} L640 880Z" fill="${f}" opacity="${op}"/>`};
+  const stars=(n,ym,c="#fff")=>{let o="";for(let i=0;i<n;i++){const z=r();o+=`<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*ym).toFixed(0)}" r="${(z*1.6+.3).toFixed(2)}" fill="${c}" opacity="${(z*.7+.25).toFixed(2)}"/>`}return o};
+  const dots=(n,x0,x1,y0,y1,c,rm=2.2)=>{let o="";for(let i=0;i<n;i++)o+=`<circle cx="${(x0+r()*(x1-x0)).toFixed(0)}" cy="${(y0+r()*(y1-y0)).toFixed(0)}" r="${(.6+r()*rm).toFixed(1)}" fill="${c}" opacity="${(.4+r()*.6).toFixed(2)}"/>`;return o};
+  const cloud=(x,y,w,c,o)=>`<g fill="${c}" opacity="${o}"><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.26}"/><ellipse cx="${x-w*.45}" cy="${y+5}" rx="${w*.55}" ry="${w*.2}"/><ellipse cx="${x+w*.5}" cy="${y+4}" rx="${w*.55}" ry="${w*.19}"/><ellipse cx="${x+w*.1}" cy="${y-w*.13}" rx="${w*.45}" ry="${w*.25}"/></g>`;
+  const rays=(x,y,n,r1,r2,c,w,o)=>{let t="";for(let i=0;i<n;i++){const a=i*2*Math.PI/n,l=i%2?r2*.6:r2;t+=`<line x1="${(x+r1*Math.cos(a)).toFixed(1)}" y1="${(y+r1*Math.sin(a)).toFixed(1)}" x2="${(x+l*Math.cos(a)).toFixed(1)}" y2="${(y+l*Math.sin(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`}return t};
+  const gem=(x,y,h,c="#c6f6ee")=>{const w=h*.42;return `<path d="M${x} ${y-h} L${x+w} ${y} L${x} ${y+h} L${x-w} ${y}Z" fill="${c}"/><path d="M${x} ${y-h} L${x+w} ${y} L${x} ${y}Z" fill="#fff" opacity=".7"/>`};
+  return {r,lin,glow,ridge,peaks,stars,dots,cloud,rays,gem,defs};
+}
+const SCENES=[
+/* 0 prologue */ ["Avant la lumière : l'ordre naît au cœur du chaos",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#05060f","#170b28","#2c0f22"])}"/>`+h.stars(150,880);
+  for(let j=0;j<9;j++)s+=`<ellipse cx="300" cy="460" rx="${110+j*34}" ry="${36+j*15}" transform="rotate(${-24+j*8} 300 460)" fill="none" stroke="${j%2?"#8a2246":"#4a2a86"}" stroke-width="${3+j%3*2}" opacity=".45"/>`;
+  s+=`<circle cx="300" cy="430" r="280" fill="${h.glow("g","#fff1c4",.6)}"/>`+h.rays(300,430,24,34,210,"#ffe9ad",2.5,.8)+`<circle cx="300" cy="430" r="30" fill="#fffbe8"/>`;
+  s+=`<circle cx="130" cy="720" r="120" fill="${h.glow("g1","#7fe0d2",.45)}"/><circle cx="130" cy="720" r="68" fill="${h.lin("w1",["#a3f0e4","#1f5e63"],1,1)}"/><circle cx="480" cy="760" r="100" fill="${h.glow("g2","#ff6b5a",.45)}"/><circle cx="480" cy="760" r="54" fill="${h.lin("w2",["#ff9a84","#5c1220"],1,1)}"/>`;return s}],
+/* 1 seven */ ["Les sept fragments de l'Ark, confiés aux sept dieux",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#050a1c","#10264a","#2f5174"])}"/>`+h.stars(170,700);
+  const P=[[100,170],[185,118],[285,150],[365,92],[470,138],[520,228],[415,250]];
+  s+=`<path d="M${P.map(p=>p.join(" ")).join(" L")}" fill="none" stroke="#e6c879" stroke-width="1.4" stroke-dasharray="4 5" opacity=".8"/>`+P.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="${i==3?6:4}" fill="#fff6d8"/><circle cx="${p[0]}" cy="${p[1]}" r="18" fill="${h.glow("st"+i,"#fff2c0",.5)}"/>`).join("");
+  s+=`<circle cx="300" cy="480" r="250" fill="${h.glow("c","#7fe0d2",.5)}"/><ellipse cx="300" cy="480" rx="155" ry="46" fill="none" stroke="#9ff3e6" stroke-width="2" opacity=".55"/>`;
+  for(let j=0;j<7;j++){const a=j*2*Math.PI/7-Math.PI/2;s+=h.gem(300+155*Math.cos(a),480+46*Math.sin(a),24)}
+  s+=`<circle cx="300" cy="480" r="30" fill="#e9fffb"/>`;
+  s+=`<g fill="#0a1326"><rect x="110" y="760" width="380" height="22"/><rect x="135" y="738" width="330" height="22"/><path d="M150 642 L300 590 L450 642Z"/><rect x="150" y="642" width="300" height="14"/>${[0,1,2,3,4,5].map(i=>`<rect x="${166+i*52}" y="656" width="20" height="82"/>`).join("")}</g>`+h.ridge(810,25,"#060c1a");return s}],
+/* 2 petrania */ ["Petrania, sous le règne du Seigneur de l'Abîme",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#120203","#4c0a0c","#b0381d"])}"/>`;
+  s+=`<circle cx="420" cy="220" r="240" fill="${h.glow("m","#ff5a3c",.55)}"/><circle cx="420" cy="220" r="86" fill="#ffa27a"/><circle cx="395" cy="200" r="16" fill="#e5774f"/><circle cx="445" cy="250" r="11" fill="#e5774f"/><circle cx="440" cy="190" r="7" fill="#e5774f"/>`;
+  s+=h.peaks(560,230,"#3c0b0d")+h.peaks(650,190,"#220609");
+  s+=`<path d="M225 780 L258 470 L282 390 L300 240 L318 390 L342 470 L375 780Z" fill="#0d0204"/><path d="M282 300 Q262 250 270 214 Q284 254 292 290Z M318 300 Q338 250 330 214 Q316 254 308 290Z" fill="#0d0204"/><path d="M180 780 V560 L198 520 L216 560 V780Z M384 780 V560 L402 520 L420 560 V780Z" fill="#14050a"/>`;
+  s+=[0,1,2,3,4].map(i=>`<rect x="296" y="${420+i*60}" width="8" height="16" fill="#ff4a3a"/>`).join("");
+  s+=[60,130,470,540,90,510].map((x,i)=>`<line x1="${x}" y1="${690+i%2*30}" x2="${x}" y2="${620+i%2*30}" stroke="#0a0203" stroke-width="3"/><path d="M${x} ${622+i%2*30} l34 10 l-34 14Z" fill="${i%2?"#7d0f17":"#1a0406"}"/>`).join("");
+  s+=h.ridge(810,40,"#060102")+h.dots(50,0,600,300,860,"#ffb06a",2);return s}],
+/* 3 war */ ["La Première Faille déchire le ciel d'Arkesia",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#0a0a1a","#26183c","#4a1c2c"])}"/>`+h.stars(80,420);
+  const ck="M370 0 L344 90 L384 150 L330 250 L366 300 L318 420 L344 470 L300 570";
+  s+=`<ellipse cx="340" cy="300" rx="190" ry="340" fill="${h.glow("g","#ff4a5a",.55)}"/><path d="M300 570 L80 880 L560 880Z" fill="${h.lin("b",["#ff6a5a","#ff6a5a00"])}" opacity=".35"/><path d="${ck}" fill="none" stroke="#e3405a" stroke-width="22" stroke-linejoin="round" opacity=".5"/><path d="${ck}" fill="none" stroke="#ffdbe0" stroke-width="5" stroke-linejoin="round"/>`;
+  s+=h.ridge(620,90,"#1c1532")+h.peaks(700,130,"#120d22")+`<rect y="740" width="600" height="60" fill="${h.lin("f",["#ff7a3a00","#ff7a3a","#ff7a3a00"])}" opacity=".45"/>`+h.ridge(820,30,"#07050d")+h.dots(40,0,600,460,860,"#ffb46a",2);return s}],
+/* 4 chains */ ["Kazeros enchaîné par la lumière, sous le mont Antares",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#120c28","#2d2a58","#1e4f5a"])}"/>`+h.stars(70,420);
+  [[110,60],[300,50],[490,60]].forEach((b,i)=>s+=`<path d="M${b[0]-b[1]/2} 0 L${b[0]+b[1]/2} 0 L312 430 L288 430Z" fill="#9ff3e6" opacity=".14"/>`);
+  s+=`<path d="M40 880 L248 420 L352 420 L560 880Z" fill="${h.lin("v",["#2c2234","#0c0810"])}"/><path d="M248 420 L270 470 L286 444 L300 490 L316 446 L332 468 L352 420Z" fill="#1a1016"/><ellipse cx="300" cy="420" rx="90" ry="60" fill="${h.glow("cr","#ff5a3a",.75)}"/><path d="M290 430 L280 520 L300 560 L292 640" fill="none" stroke="#ff7a3a" stroke-width="4" opacity=".8"/>`;
+  s+=`<ellipse cx="300" cy="590" rx="270" ry="110" fill="${h.glow("cg","#9ff3e6",.25)}"/>`;
+  [[300,560,230,58,-8],[300,670,250,52,9]].forEach(([cx,cy,rx,ry,rot])=>{for(let j=0;j<34;j++){const a=j*2*Math.PI/34,x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a)+Math.sin(rot*Math.PI/180)*rx*Math.cos(a)*.6,t=Math.atan2(ry*Math.cos(a),-rx*Math.sin(a))*180/Math.PI;s+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="11" ry="5.5" transform="rotate(${(t+(j%2?90:0)).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="none" stroke="#b8fff4" stroke-width="3.4"/>`}});
+  s+=h.ridge(840,22,"#06040a");return s}],
+/* 5 peace */ ["Luterra, au matin de cinq siècles de paix",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#7fb0d0","#f0c08e","#f7dda6"])}"/>`;
+  s+=`<circle cx="440" cy="500" r="200" fill="${h.glow("sun","#fff3cc",.8)}"/><circle cx="440" cy="500" r="56" fill="#fff4d2"/>`+h.cloud(140,180,90,"#fff",.7)+h.cloud(470,130,70,"#fff",.6);
+  s+=h.ridge(600,40,"#c4aeaa",1,.2,.9)+h.ridge(660,40,"#958aa0",1.2,.2)+h.ridge(740,36,"#4d5c52",.8,.15);
+  s+=`<g><rect x="160" y="610" width="280" height="100" fill="#3d4559"/>${[[160,560,36],[230,520,34],[283,450,40],[340,520,34],[404,560,36]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${710-y}" fill="#454e64"/><path d="M${x-5} ${y} L${x+w/2} ${y-(w*1.3)} L${x+w+5} ${y}Z" fill="#8a3030"/><rect x="${x+w/2-3}" y="${y+18}" width="6" height="10" fill="#ffd98a"/>`).join("")}<line x1="303" y1="398" x2="303" y2="360" stroke="#2a2a2a" stroke-width="2"/><path d="M303 362 l28 8 l-28 9Z" fill="#2c7c74"/>${[0,1,2,3,4,5,6,7,8].map(i=>`<rect x="${166+i*30}" y="600" width="14" height="10" fill="#3d4559"/>`).join("")}</g>`;
+  s+=`<path d="M-10 880 C120 820 180 780 290 760 C380 745 420 770 610 760 L610 790 C430 800 380 776 300 790 C210 806 160 840 120 880Z" fill="#d6eaf0" opacity=".85"/>`+h.ridge(860,16,"#2f3b33");
+  s+=[[120,300],[150,280],[180,310],[470,260],[500,240]].map(([x,y])=>`<path d="M${x} ${y} q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#3b3340" stroke-width="2"/>`).join("");return s}],
+/* 6 awakening */ ["Un voyageur se met en route sous le regard de Trixion",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#26386a","#c86a62","#f5c48a"])}"/>`+h.stars(40,260);
+  s+=`<circle cx="300" cy="250" r="190" fill="${h.glow("p","#9ff3e6",.55)}"/>`+[110,92,74,56].map((rr,i)=>`<circle cx="300" cy="250" r="${rr}" fill="none" stroke="#c9fff7" stroke-width="${4-i*.7}" opacity="${.9-i*.15}" stroke-dasharray="${i%2?"6 8":"none"}"/>`).join("")+`<circle cx="300" cy="250" r="40" fill="#eafffb" opacity=".8"/>`;
+  s+=h.ridge(560,80,"#7a4c6c",1,.2,.75)+h.peaks(640,120,"#3d2b4a");
+  s+=`<path d="M-10 880 L-10 720 C150 660 300 650 610 700 L610 880Z" fill="#1d1826"/><path d="M250 880 C280 820 360 790 330 740 C315 715 300 700 320 690 L326 692 C312 704 324 718 340 742 C376 795 312 828 330 880Z" fill="#e8c9a0" opacity=".8"/>`;
+  s+=`<g fill="#0b0910"><circle cx="322" cy="664" r="5"/><path d="M314 690 L322 668 L330 690Z"/><line x1="332" y1="660" x2="335" y2="692" stroke="#0b0910" stroke-width="1.6"/></g>`;return s}],
+/* 7 kingdoms */ ["Vern sur ses falaises, et un navire d'Arthetine dans le ciel",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#4f8ac2","#a6cae4","#edf2f0"])}"/>`+h.cloud(120,150,80,"#fff",.85)+h.cloud(500,330,90,"#fff",.75)+h.cloud(330,90,50,"#fff",.6);
+  s+=`<g transform="translate(410 230)"><ellipse rx="96" ry="36" fill="#8f3a2a"/><path d="M-96 0 A96 36 0 0 0 96 0" fill="#6e2a1e"/>${[-60,-20,20,60].map(x=>`<line x1="${x}" y1="-33" x2="${x}" y2="33" stroke="#b9553f" stroke-width="3"/>`).join("")}<line x1="-40" y1="30" x2="-24" y2="70" stroke="#3a2a22" stroke-width="2"/><line x1="40" y1="30" x2="24" y2="70" stroke="#3a2a22" stroke-width="2"/><path d="M-40 70 H40 L30 92 H-30Z" fill="#5a3b26"/><rect x="40" y="74" width="5" height="14" fill="#3a2a22"/><ellipse cx="54" cy="80" rx="4" ry="16" fill="#cfa45a"/></g>`;
+  s+=`<rect y="770" width="600" height="110" fill="${h.lin("sea",["#4d7fa6","#244a68"])}"/><path d="M-10 880 L-10 470 L60 440 L170 450 L240 500 L270 600 L250 700 L300 790 L330 880Z" fill="#5f6370"/><path d="M-10 880 L-10 520 L120 500 L200 560 L220 680 L270 880Z" fill="#4a4d58"/><path d="M610 880 L610 620 L520 640 L470 720 L440 880Z" fill="#4a4d58"/>`;
+  s+=[[20,380,30],[60,330,36],[104,300,40],[150,350,32],[190,400,28]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${470-y}" fill="#ece7dc"/><path d="M${x-4} ${y} L${x+w/2} ${y-w*1.2} L${x+w+4} ${y}Z" fill="#2f6492"/><rect x="${x+w/2-3}" y="${y+16}" width="6" height="10" fill="#2f6492"/>`).join("");return s}],
+/* 8 ancient lands */ ["L'arbre-monde de Rohendel et ses lucioles",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#d7e9cc","#86b592","#2a5846"])}"/>`;
+  for(let j=0;j<12;j++)s+=`<ellipse cx="${j*55}" cy="${590+(j%3)*12}" rx="38" ry="90" fill="#9cc6a4" opacity=".55"/>`;
+  s+=`<path d="M220 880 C250 760 268 600 272 400 L328 400 C332 600 350 760 380 880Z" fill="#43342a"/><path d="M220 880 C200 860 170 860 150 870 M380 880 C400 860 430 860 452 870" stroke="#43342a" stroke-width="14" fill="none"/><path d="M290 420 C280 560 284 700 270 860" stroke="#2c221b" stroke-width="5" fill="none"/>`;
+  const C=[["#2f6b4a",0],["#3f8a58",1],["#5aa86a",2]];C.forEach(([c,l])=>{for(let j=0;j<11;j++){const a=j/11*Math.PI*2;s+=`<circle cx="${(300+(150-l*30)*Math.cos(a)).toFixed(0)}" cy="${(300+(95-l*20)*Math.sin(a)-l*15).toFixed(0)}" r="${80-l*14}" fill="${c}"/>`}});
+  s+=`<circle cx="300" cy="280" r="70" fill="#6fbd78"/>`;
+  for(let j=0;j<16;j++){const x=h.r()*600,y=380+h.r()*460;s+=`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="9" fill="${h.glow("f"+j,"#f6ffc8",.7)}"/>`}
+  s+=h.dots(50,0,600,360,860,"#f6ffd0",1.8)+`<rect y="700" width="600" height="80" fill="${h.lin("mist",["#ffffff00","#ffffffaa","#ffffff00"])}" opacity=".5"/>`+h.ridge(840,24,"#16342a",1.4,.4);return s}],
+/* 9 legions */ ["Le sud de Vern en flammes : les légions sont de retour",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#160406","#6e1510","#e8692c"])}"/>`;
+  for(let j=0;j<7;j++)s+=`<ellipse cx="${h.r()*600}" cy="${120+h.r()*300}" rx="${120+h.r()*80}" ry="${40+h.r()*30}" fill="#1a0606" opacity=".45"/>`;
+  let x=-10;while(x<610){const w=26+h.r()*40,y=540+h.r()*160;s+=`<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${(760-y).toFixed(0)}" fill="#1c0a0a"/>`;if(h.r()>.5)s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} L${(x+w/2).toFixed(0)} ${(y-w*.8).toFixed(0)} L${(x+w).toFixed(0)} ${y.toFixed(0)}Z" fill="#1c0a0a"/>`;if(h.r()>.55)s+=`<circle cx="${(x+w/2).toFixed(0)}" cy="${y.toFixed(0)}" r="46" fill="${h.glow("fi"+Math.round(x),"#ffa040",.7)}"/>`;x+=w}
+  s+=h.ridge(800,60,"#0a0303",.8,.2);
+  s+=[70,150,230,370,450,530].map((x,i)=>`<line x1="${x}" y1="${780-i%3*14}" x2="${x}" y2="${680-i%3*14}" stroke="#050101" stroke-width="3"/><path d="M${x} ${682-i%3*14} h40 l-8 14 l8 14 l-8 14 h-32Z" fill="${i%2?"#8a111b":"#140404"}"/>`).join("")+h.dots(60,0,600,200,820,"#ffc070",2);return s}],
+/* 10 elgacia */ ["Elgacia, le continent céleste, et la clef de l'Ark perdue",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#fff7dc","#f6d88f","#e7b468"])}"/>`;
+  s+=`<circle cx="300" cy="300" r="320" fill="${h.glow("sun","#ffffff",.85)}"/>`+h.rays(300,300,28,70,300,"#fff3c4",3,.6);
+  const isl=(x,y,w,t)=>`<path d="M${x-w} ${y} L${x+w} ${y} L${x+w*.25} ${y+w*1.25} L${x-w*.1} ${y+w*1.5} Z" fill="#8a6c50"/><path d="M${x} ${y} L${x+w} ${y} L${x+w*.25} ${y+w*1.25}Z" fill="#6f5640"/><ellipse cx="${x}" cy="${y}" rx="${w}" ry="${w*.2}" fill="#8fca86"/><rect x="${x+w*.4}" y="${y+4}" width="${w*.06}" height="${w*1.6}" fill="#e6f8ff" opacity=".75"/>${t||""}`;
+  s+=isl(110,520,70)+isl(500,470,80)+isl(300,640,120,`<g fill="#f4ecd8">${[0,1,2,3,4].map(i=>`<rect x="${236+i*30}" y="572" width="12" height="62"/>`).join("")}<path d="M222 572 L300 540 L378 572Z"/></g>`)+isl(470,250,34)+isl(120,300,28);
+  s+=`<g transform="translate(300 330)"><circle r="110" fill="${h.glow("cu","#ffe08a",.8)}"/><path d="M0 -50 L44 -26 L0 -2 L-44 -26Z" fill="#fbe4a0"/><path d="M-44 -26 L0 -2 L0 48 L-44 24Z" fill="#d9a84c"/><path d="M44 -26 L0 -2 L0 48 L44 24Z" fill="#b8852f"/></g>`;
+  for(let j=0;j<9;j++)s+=h.cloud(j*75,800+(j%2)*30,90,"#fffaf0",.95);return s}],
+/* 11 voldis */ ["La Tour d'ivoire de Voldis sous l'aurore",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#030712","#0b1d35","#18405a"])}"/>`+h.stars(160,600);
+  [["#53f0b0",140,.35],["#4ac7e6",210,.3],["#8a6cf0",270,.22]].forEach(([c,y,o],j)=>s+=`<path d="M-20 ${y} C120 ${y-90} 220 ${y+60} 330 ${y-30} S520 ${y-80} 620 ${y+10}" fill="none" stroke="${c}" stroke-width="${46-j*8}" stroke-linecap="round" opacity="${o}"/>`);
+  s+=`<circle cx="470" cy="110" r="24" fill="#eef4ff"/><circle cx="300" cy="400" r="240" fill="${h.glow("tw","#e8f6ff",.25)}"/>`;
+  s+=`<path d="M262 880 L280 300 L300 170 L320 300 L338 880Z" fill="${h.lin("t",["#fbf5e6","#c9bda3"],1,0)}"/>`+[360,500,640].map((y,i)=>`<ellipse cx="300" cy="${y}" rx="${54+i*8}" ry="12" fill="none" stroke="#efe3c4" stroke-width="4"/>`).join("")+[260,330,420,560,700].map(y=>`<rect x="295" y="${y}" width="10" height="18" rx="5" fill="#7ff0e6"/>`).join("");
+  s+=h.ridge(770,40,"#d8e4ec",1,.2)+h.ridge(830,26,"#a9b9c9",1.3,.2);return s}],
+/* 12 kurzan */ ["Kurzan : le mont Antares s'éveille, les armées se rassemblent",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#140607","#4c1410","#c8481e"])}"/>`;
+  for(let j=0;j<8;j++)s+=`<ellipse cx="${200+h.r()*200}" cy="${80+j*35}" rx="${120+j*18}" ry="${34+j*4}" fill="#1c0808" opacity=".45"/>`;
+  s+=`<path d="M10 880 L238 380 L362 380 L590 880Z" fill="#1d0e0b"/><ellipse cx="300" cy="380" rx="140" ry="100" fill="${h.glow("cr","#ff7a2a",.8)}"/>`;
+  for(let j=0;j<14;j++){const dx=(h.r()-.5)*260,top=120+h.r()*160;s+=`<path d="M${300+(h.r()-.5)*60} 382 Q${(300+dx*.4).toFixed(0)} ${top.toFixed(0)} ${(300+dx).toFixed(0)} ${(260+h.r()*140).toFixed(0)}" fill="none" stroke="${j%2?"#ffb03a":"#ff6a1a"}" stroke-width="${2+h.r()*3}" opacity=".85"/>`}
+  s+=`<path d="M290 392 C270 470 320 520 280 600 C250 660 300 720 260 880" fill="none" stroke="#ff7a2a" stroke-width="7"/><path d="M318 392 C340 480 300 560 350 650 C380 720 340 800 380 880" fill="none" stroke="#ff9a3a" stroke-width="4"/>`;
+  s+=h.ridge(850,18,"#050202")+h.dots(140,20,580,818,872,"#ffc35a",1.6);return s}],
+/* 13 raid */ ["La porte de l'Abîme, au seuil du dernier jour",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#08050a","#1f0a12","#3e0e18"])}"/>`;
+  s+=`<ellipse cx="300" cy="520" rx="260" ry="360" fill="${h.glow("m","#ff3a3a",.45)}"/><path d="M180 880 V390 A120 120 0 0 1 420 390 V880Z" fill="${h.lin("in",["#ff8a5a","#b0141f","#2a0508"])}"/>`;
+  s+=`<path d="M110 880 V370 A190 190 0 0 1 490 370 V880 H420 V390 A120 120 0 0 0 180 390 V880Z" fill="#0d0709"/><path d="M110 370 A190 190 0 0 1 490 370" fill="none" stroke="#5a1a22" stroke-width="3"/>`+[0,1,2,3,4,5,6].map(i=>`<rect x="128" y="${430+i*58}" width="34" height="5" fill="#ff4a4a" opacity=".7"/><rect x="438" y="${430+i*58}" width="34" height="5" fill="#ff4a4a" opacity=".7"/>`).join("");
+  for(let j=0;j<8;j++)s+=`<rect x="${180-j*22}" y="${808+j*10}" width="${240+j*44}" height="10" fill="${j%2?"#1a0c10":"#241016"}"/>`;
+  s+=`<path d="M300 240 l12 22 l-12 22 l-12 -22Z" fill="#e6c879"/>`+h.dots(30,0,600,100,700,"#ff7a6a",1.6);return s}],
+/* 14 ends */ ["Aux confins de l'Abîme, la lumière de l'Ark réunie",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#05030a","#1f0b1c","#45101e"])}"/>`+h.stars(70,500);
+  s+=`<circle cx="300" cy="290" r="280" fill="${h.glow("co","#ffd88a",.55)}"/>`+h.rays(300,290,36,100,250,"#ffe2a0",2,.6)+`<circle cx="300" cy="290" r="112" fill="none" stroke="#9ff3e6" stroke-width="3" opacity=".8"/><circle cx="300" cy="290" r="98" fill="none" stroke="#ffe7b0" stroke-width="5"/><circle cx="300" cy="290" r="92" fill="#06030a"/>`;
+  s+=`<path d="M268 880 L294 388 L306 388 L332 880Z" fill="#c9fff7" opacity=".85"/><path d="M220 880 L292 388 L308 388 L380 880Z" fill="#9ff3e6" opacity=".18"/>`;
+  for(let j=0;j<11;j++){const x=30+h.r()*540,y=560+h.r()*220,w=20+h.r()*50;if(Math.abs(x-300)<60)continue;s+=`<path d="M${x.toFixed(0)} ${y.toFixed(0)} l${w.toFixed(0)} ${(-w*.3).toFixed(0)} l${(w*.3).toFixed(0)} ${(w*.5).toFixed(0)} l${(-w*.6).toFixed(0)} ${(w*.6).toFixed(0)}Z" fill="#160a12"/><path d="M${x.toFixed(0)} ${y.toFixed(0)} l${w.toFixed(0)} ${(-w*.3).toFixed(0)}" stroke="#9ff3e6" stroke-width="1.5" opacity=".7"/>`}
+  s+=h.ridge(830,28,"#090409",1.2,.5);return s}],
+/* 15 epilogue */ ["Vers la mer d'Aldebaran, une nouvelle traversée",(h)=>{let s=`<rect width="600" height="880" fill="${h.lin("s",["#2a2352","#8e5a7c","#f2a87a"])}"/>`+h.stars(50,300);
+  s+=`<circle cx="430" cy="170" r="70" fill="${h.glow("st","#fff1c4",.8)}"/>`+h.rays(430,170,16,6,48,"#fff4cf",2,.9)+`<circle cx="430" cy="170" r="6" fill="#fff"/>`;
+  s+=`<circle cx="300" cy="600" r="220" fill="${h.glow("sun","#ffd9a0",.7)}"/><circle cx="300" cy="600" r="68" fill="#ffdca6"/><rect y="600" width="600" height="280" fill="${h.lin("sea",["#5c4a7c","#1b1934"])}"/>`+[0,1,2,3,4,5,6].map(i=>`<rect x="${300-90+i*8}" y="${612+i*22}" width="${180-i*16}" height="4" rx="2" fill="#ffd9a0" opacity="${.8-i*.1}"/>`).join("");
+  s+=h.ridge(600,14,"#3b2c4c",2,.3);
+  const ship=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" fill="#120e20"><path d="M-60 0 H60 L44 18 H-44Z"/><line x1="0" y1="0" x2="0" y2="-90" stroke="#120e20" stroke-width="3"/><path d="M4 -86 L4 -10 L50 -12Z"/><path d="M-4 -80 L-4 -12 L-40 -14Z"/></g>`;
+  s+=ship(140,660,.7)+ship(440,700,1);return s}]
+];
+function scenePlate(i){const h=kit(i+3),[cap,fn]=SCENES[i],body=fn(h);return {cap,svg:`<svg viewBox="0 0 600 880" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>${h.defs.join("")}</defs>${body}</svg>`}}
+
+const $=(s)=>document.querySelector(s);
+const BOOK="Chroniques d'Arkesia";
+const uri=(s)=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+const root=document.documentElement;
+root.style.setProperty("--paper",uri(`<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .45 0 0 0 0 .33 0 0 0 0 .18 0 0 0 .11 0"/></filter><rect width="240" height="240" filter="url(#f)"/></svg>`));
+root.style.setProperty("--leather",uri(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><filter id="f"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="4" seed="9"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.9 .55"/></filter><rect width="300" height="300" filter="url(#f)"/></svg>`));
+root.style.setProperty("--marble",uri(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" preserveAspectRatio="none"><filter id="m"><feTurbulence type="fractalNoise" baseFrequency=".004 .022" numOctaves="5" seed="12"/><feColorMatrix values=".25 0 0 0 .06 .55 0 0 0 .16 .5 0 0 0 .17 0 0 0 0 1"/></filter><filter id="v"><feTurbulence type="turbulence" baseFrequency=".006 .03" numOctaves="3" seed="5"/><feColorMatrix values="0 0 0 0 .86 0 0 0 0 .7 0 0 0 0 .38 -6 0 0 0 .95"/></filter><rect width="400" height="600" filter="url(#m)"/><rect width="400" height="600" filter="url(#v)"/></svg>`));
+const fr=(h)=>h.replace(/ ([:;!?»])/g," $1").replace(/« /g,"« ");
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+/* emblem on the cover */
+function emblem(){
+  let s="";for(let i=0;i<7;i++){const a=Math.PI*(1.15+i*.117),x=100+70*Math.cos(a),y=128+70*Math.sin(a),h=i==3?17:12,w=h*.42;s+=`<path d="M${x} ${y-h} L${x+w} ${y} L${x} ${y+h} L${x-w} ${y}Z" fill="#7fd9cb" stroke="#e7c879" stroke-width="1.3"/>`}
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="#c99b47" stroke-width="2"/><circle cx="100" cy="100" r="84" fill="none" stroke="#c99b47" stroke-width=".8" stroke-dasharray="2 4"/>${s}<path d="M128 22 L120 44 L132 54 L118 74" fill="none" stroke="#c4374a" stroke-width="3" stroke-linejoin="round"/><path d="M40 160 Q100 128 160 160" fill="none" stroke="#c99b47" stroke-width="2"/><path d="M84 160 L100 140 L116 160" fill="#c99b47"/></svg>`;
+}
+/* frontispiece plate */
+function plate(){
+  let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+  let st="";for(let i=0;i<120;i++){const z=r();st+=`<circle cx="${(r()*600).toFixed(0)}" cy="${(r()*560).toFixed(0)}" r="${(z*1.7+.3).toFixed(2)}" fill="#efe9ff" opacity="${(z*.7+.25).toFixed(2)}"/>`}
+  let sh="";for(let i=0;i<7;i++){const a=Math.PI*(1.13+i*.123),x=300+230*Math.cos(a),y=600+230*Math.sin(a),h=i==3?34:24,w=h*.42;sh+=`<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><circle r="${h*1.6}" fill="url(#gl)"/><path d="M0 ${-h} L${w} 0 L0 ${h} L${-w} 0Z" fill="#c6f6ee"/><path d="M0 ${-h} L${w} 0 L0 0Z" fill="#fff" opacity=".7"/></g>`}
+  const ck="M420 0 L398 70 L432 108 L390 170 L418 196 L384 280";
+  return `<svg viewBox="0 0 600 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a0c18"/><stop offset="1" stop-color="#1e1c38"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#7fe0d2" stop-opacity=".55"/><stop offset="1" stop-color="#7fe0d2" stop-opacity="0"/></radialGradient><radialGradient id="rd"><stop offset="0" stop-color="#e3566d" stop-opacity=".5"/><stop offset="1" stop-color="#e3566d" stop-opacity="0"/></radialGradient><linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f4c54"/><stop offset=".4" stop-color="#10202e"/><stop offset="1" stop-color="#070911"/></linearGradient></defs><rect width="600" height="800" fill="url(#sk)"/>${st}<ellipse cx="410" cy="140" rx="160" ry="170" fill="url(#rd)"/><path d="${ck}" fill="none" stroke="#e3566d" stroke-width="13" stroke-linejoin="round" opacity=".55"/><path d="${ck}" fill="none" stroke="#ffd4da" stroke-width="3" stroke-linejoin="round"/>${sh}<ellipse cx="300" cy="1180" rx="560" ry="520" fill="url(#wd)"/><ellipse cx="300" cy="1180" rx="560" ry="520" fill="none" stroke="#7fe0d2" stroke-width="2" opacity=".5"/><path d="M170 800 L230 716 L262 746 L300 690 L338 746 L370 716 L430 800Z" fill="#05070d"/><path d="M290 700 L300 690 L310 700 Q300 695 290 700Z" fill="#e3566d"/></svg>`;
+}
+/* ---------- pagination ---------- */
+let spread=true,pw=0,ph=0,fs=16;
+let pages=[],chStart=[],frag,P=null,B=null,curCh=null,curTitle="",tocNums=[];
+const meas=$("#measure");
+function np(o={}){
+  if(P)frag.appendChild(P);
+  const idx=pages.length,recto=!spread||idx%2===0;
+  P=el("div","page "+(recto?"recto":"verso")+(o.cls?" "+o.cls:""),`<div class="phead"></div><div class="pbody"></div><div class="pfoot"></div>`);
+  if(o.head!==false)P.firstChild.textContent=recto&&spread?curTitle:spread?BOOK:curTitle;
+  if(o.num!==false)P.lastChild.textContent=idx+1;
+  pages.push({el:P,ch:o.ch!==undefined?o.ch:curCh,blank:!!o.blank});
+  meas.appendChild(P);B=P.children[1];return P;
+}
+const fits=()=>B.scrollHeight<=B.clientHeight+1;
+function part(w,a,b){
+  const re=/<(\/?)(b|i)>/g,st=[];
+  const scan=(t)=>{for(const m of t.matchAll(re)){if(m[1])st.pop();else st.push(m[2])}};
+  for(let j=0;j<a;j++)scan(w[j]);
+  const pre=st.map(t=>`<${t}>`).join("");
+  for(let j=a;j<b;j++)scan(w[j]);
+  return pre+w.slice(a,b).join(" ")+st.slice().reverse().map(t=>`</${t}>`).join("");
+}
+function add(e){
+  B.appendChild(e);if(fits())return;
+  if(e.tagName==="P"&&!e.classList.contains("epi"))return split(e);
+  if(B.children.length>1){B.removeChild(e);np();B.appendChild(e)}
+}
+function split(e){
+  const w=e.innerHTML.trim().split(/[ \n\t]+/);let lo=0,hi=w.length;
+  e.classList.add("brk");
+  while(lo<hi){const m=Math.ceil((lo+hi)/2);e.innerHTML=part(w,0,m);if(fits())lo=m;else hi=m-1}
+  if(lo<5){e.classList.remove("brk");e.innerHTML=w.join(" ");if(B.children.length>1){B.removeChild(e);np();return add(e)}return}
+  e.innerHTML=part(w,0,lo);
+  const r=el("p",(e.className.replace(/\b(first|brk)\b/g,"")+" cont").trim(),part(w,lo,w.length));
+  np();add(r);
+}
+function addH3(h){
+  add(h);const lh=parseFloat(getComputedStyle(B).lineHeight)||20;
+  if(B.clientHeight-(h.offsetTop+h.offsetHeight)<lh*3&&B.children.length>1){B.removeChild(h);np();B.appendChild(h)}
+}
+function recto(){if(spread&&pages.length%2===1)np({head:false,num:false,blank:true})}
+function addBlocks(html){
+  const t=el("div",null,fr(html));let first=true;
+  [...t.children].forEach(c=>{
+    if(c.tagName==="P"&&!c.classList.contains("epi")&&first){c.classList.add("first");first=false}
+    if(c.tagName==="H3")addH3(c);
+    else if(c.tagName==="OL")[...c.children].forEach(li=>add(el("div","tlrow",li.innerHTML)));
+    else add(c);
+  });
+}
+function annexBlocks(x){
+  if(x==="people")PEOPLE.forEach(p=>add(el("p","entry",fr(`<b>${p[0]}</b>, <i>${p[1]}</i>. ${p[2]}`))));
+  if(x==="time")TIME.forEach(t=>add(el("p","entry",fr(`<i>${t[0]}.</i> ${t[1]}`))));
+  if(x==="names"){add(el("table","ntab",`<thead><tr><th>Occident</th><th>Corée (translittéré)</th></tr></thead><tbody>${NAMES.map(n=>`<tr><td>${n[0]}</td><td>${n[1]}</td></tr>`).join("")}</tbody>`))}
+  if(x==="src"){SRC.forEach(g=>{addH3(el("h3",null,g[0]));g[1].forEach(l=>{let host=l[0].split("/")[0].replace(/^www\./,"");add(el("div","srci",`<a href="https://${l[0]}" rel="noopener">${l[1]}</a><span>${host}</span>`))})})}
+}
+function paginate(){
+  pages=[];chStart=[];tocNums=[];frag=document.createDocumentFragment();P=null;curCh=null;curTitle="";meas.innerHTML="";
+  /* front matter */
+  np({head:false,num:false,ch:-1});B.innerHTML=`<div class="center"><div class="ttl" style="font-size:1.25em;letter-spacing:.06em">${BOOK}</div><div class="orn">✦</div></div>`;
+  np({head:false,num:false,ch:-1});B.innerHTML=`<div class="plate"><div class="img">${plate()}</div><p>Le ciel d'Arkesia au temps de la Première Faille.</p></div>`;
+  if(!spread){}
+  np({head:false,num:false,ch:-1});B.innerHTML=`<div class="center" style="justify-content:space-between;padding:12% 0 4%"><div><div class="ttl" style="font-size:2.15em">Chroniques<br>d'Arkesia</div><div class="orn" style="margin:1em 0">✦ ✦ ✦</div><div style="font-style:italic;font-size:1.05em;line-height:1.35">Le lore de Lost Ark,<br>de la création du monde<br>à la chute de Kazeros</div></div><div style="font-size:.85em;letter-spacing:.08em;font-variant:small-caps;color:#5d5045">Seize chapitres, seize planches<br>et quatre annexes<br>Édition de lecteur · MMXXVI</div></div>`;
+  np({head:false,num:false,ch:-1});B.innerHTML=`<div style="height:100%;display:flex;flex-direction:column;justify-content:flex-end" class="small">${fr(`<p style="text-indent:0;margin-bottom:.8em">Ouvrage de fan, non officiel, rédigé à partir de sources publiques : site officiel du jeu, wikis communautaires, presse spécialisée. La liste complète figure en annexe D.</p><p style="text-indent:0;margin-bottom:.8em">Lost Ark est une création de Smilegate RPG, éditée en Occident par Amazon Games. Les noms des personnages et des lieux suivent la version occidentale.</p><p style="text-indent:0;margin-bottom:.8em">Les planches en couleur sont des illustrations originales, créées pour cette édition.</p><p style="text-indent:0">Récit arrêté à la conclusion de la première partie, en mars 2026.</p>`)}</div>`;
+  np({head:false,num:false,ch:-2});
+  add(el("div","ptitle","Table des matières"));
+  PARTS.forEach(pt=>{add(el("div","tpart",pt.t+" · "+pt.s));CH.forEach((c,i)=>{if(c.p!==pt.id)return;const ln=el("div","tline",`<span class="n">${/^(Prologue|Épilogue)/.test(c.n)?"✦":c.n.replace("Chapitre ","").replace("Annexe ","")}</span><span>${fr(c.t)}</span><span class="lead"></span><span class="pg">000</span>`);ln.dataset.goto=i;add(ln);tocNums[i]=ln.lastChild})});
+  /* body */
+  PARTS.forEach(pt=>{
+    recto();curCh=CH.findIndex(c=>c.p===pt.id);np({head:false,num:false});
+    B.innerHTML=`<div class="center partp"><div class="lab">${pt.t.toUpperCase()}</div><div class="orn">✦</div><h2>${pt.s}</h2></div>`;
+    CH.forEach((c,i)=>{
+      if(c.p!==pt.id)return;
+      curCh=i;curTitle=c.t;
+      if(i<SCENES.length){if(spread&&pages.length%2===0){np({head:false,num:false,blank:true});B.innerHTML=`<div class="center"><div class="cul">${emblem()}</div></div>`}const pl=scenePlate(i);np({head:false,num:false,cls:"platep"});B.innerHTML=`<div class="plate"><div class="img">${pl.svg}</div><p><b>PLANCHE ${ROM[i+1]}</b>${fr(pl.cap)}</p></div>`}
+      else recto();
+      np({head:false});chStart[i]=pages.length-1;
+      B.appendChild(el("div","opener",`<div class="num">${c.n.toUpperCase()}</div><h2>${fr(c.t)}</h2>${medal(c.m)}<p class="k">${fr(c.k)}</p>`));
+      if(c.x)annexBlocks(c.x);else addBlocks(c.b.replace(/<em class="n">/g,"<b>").replace(/<\/em>/g,"</b>"));
+    });
+  });
+  recto();curCh=null;np({head:false,num:false,ch:CH.length-1});
+  B.innerHTML=`<div class="center small" style="text-align:center"><div class="orn">✦</div><p style="text-indent:0;font-style:italic;max-width:20em">${fr("Achevé de composer en novembre 2026, en EB Garamond et Cinzel, pour les lecteurs d'Arkesia.")}</p><div class="orn">✦</div></div>`;
+  if(spread&&pages.length%2===1)np({head:false,num:false,blank:true,ch:CH.length-1});
+  frag.appendChild(P);P=null;
+  tocNums.forEach((s,i)=>{if(s)s.textContent=chStart[i]+1});
+}
+/* ---------- book assembly ---------- */
+const book=$("#book"),clip=$("#clip");
+let leaves=[],L=0,pos=0,faces=[];
+const DUR=matchMedia("(prefers-reduced-motion: reduce)").matches?0:850;
+function coverEl(){const d=el("div","leather cover",`<div class="hinge"></div><div class="frame"><div class="t2">LE LORE DE LOST ARK</div>${emblem()}<div class="t1 gold">Chroniques<br>d'Arkesia</div></div>`);return d}
+function backEl(){return el("div","leather backc",`<div class="hinge"></div><div class="frame">${emblem()}<p>${fr("De la création d'Arkesia par Regulus jusqu'à la chute de Kazeros, le Seigneur de l'Abîme : les âges du monde de Lost Ark, racontés comme une chronique, chapitre après chapitre.")}</p><small>OUVRAGE DE FAN · NON OFFICIEL</small></div>`)}
+function assemble(){
+  book.innerHTML=`<div class="stk l"></div><div class="stk r"></div>`;
+  leaves=[];
+  const pg=pages.map(p=>p.el);
+  if(spread){
+    faces=[coverEl(),el("div","endp front"),...pg,el("div","endp"),backEl()];
+    for(let i=0;i<faces.length;i+=2)mkLeaf(faces[i],faces[i+1]);
+  }else{
+    faces=[coverEl(),...pg,backEl()];
+    faces.forEach(f=>mkLeaf(f,el("div","page blankb")));
+  }
+  L=spread?leaves.length:leaves.length-1;
+}
+function mkLeaf(f,b){const lf=el("div","leaf");f.classList.add("face","front");b.classList.add("face","back");lf.append(f,b);book.appendChild(lf);leaves.push(lf)}
+function setZ(){leaves.forEach((lf,i)=>{if(!lf.classList.contains("turn"))lf.style.zIndex=i<pos?i+1:leaves.length-i+1})}
+function vis(){leaves.forEach((lf,i)=>{lf.style.visibility=(lf.classList.contains("turn")||(i>=pos-2&&i<=pos+1))?"visible":"hidden"})}
+function flip(i,fwd,instant,dur){
+  const lf=leaves[i];lf.style.visibility="visible";
+  if(instant||!DUR){lf.style.transition="none";lf.classList.toggle("flipped",fwd);void lf.offsetWidth;lf.style.transition="";return}
+  lf.style.transitionDuration=dur+"ms";lf.style.zIndex=leaves.length+10;lf.classList.add("turn");
+  lf.querySelectorAll(".face").forEach(f=>f.style.setProperty("animation-duration",dur+"ms"));
+  requestAnimationFrame(()=>lf.classList.toggle("flipped",fwd));
+  setTimeout(()=>{lf.classList.remove("turn");lf.style.transitionDuration="";setZ();vis()},dur+40);
+}
+let timers=[];
+function go(t,instant){
+  t=Math.max(0,Math.min(L,t));if(t===pos)return;
+  timers.forEach(clearTimeout);timers=[];
+  const fwd=t>pos,seq=[];
+  if(fwd)for(let i=pos;i<t;i++)seq.push(i);else for(let i=pos-1;i>=t;i--)seq.push(i);
+  const nInstant=instant?seq.length:Math.max(0,seq.length-6),dur=seq.length>1?560:DUR;
+  seq.slice(0,nInstant).forEach(i=>{flip(i,fwd,true);pos=fwd?i+1:i});
+  if(nInstant){setZ();vis();ui()}
+  seq.slice(nInstant).forEach((i,k)=>{timers.push(setTimeout(()=>{pos=fwd?i+1:i;setZ();flip(i,fwd,false,dur);vis();ui()},k*110))});
+}
+const next=()=>go(pos+1),prev=()=>go(pos-1);
+function pagePos(idx){if(!spread)return idx+1;const f=idx+2,lf=Math.floor(f/2);return f%2===0?lf:lf+1}
+function curPage(){if(!spread)return pos>=1&&pos<=pages.length?pos-1:null;const f=2*pos,i=f-2;if(i>=0&&i<pages.length)return i;return i-1>=0&&i-1<pages.length?i-1:null}
+/* ---------- controls ---------- */
+const sel=$("#chap"),pgEl=$("#pg"),bPrev=$("#prev"),bNext=$("#next"),bRes=$("#resume");
+function fillSel(){sel.innerHTML=`<option value="c">Couverture</option><option value="t">Table des matières</option>`+CH.map((c,i)=>`<option value="${i}">${c.n} · ${c.t}</option>`).join("")}
+sel.addEventListener("change",()=>{const v=sel.value;if(v==="c")go(0);else if(v==="t")go(pagePos(pages.findIndex(p=>p.ch===-2)));else go(pagePos(chStart[+v]))});
+function label(idx){if(idx==null||idx<0||idx>=pages.length)return null;const p=pages[idx];return p.blank?null:idx+1}
+function ui(){
+  if(spread)book.style.transform=pos===0?"translateX(calc(var(--pw)*-.5))":pos===L?"translateX(calc(var(--pw)*.5))":"none";
+  else book.style.transform="none";
+  const sl=book.querySelector(".stk.l"),sr=book.querySelector(".stk.r"),rl=Math.ceil((L-pos)/6),ll=Math.ceil(pos/6);
+  const edge=(n,dir)=>{let s=[];for(let k=1;k<=Math.min(6,n);k++)s.push(`${dir*k}px ${k*.7}px 0 ${k%2?"#e7dbc1":"#cdbf9f"}`);s.push(`${dir*4}px 18px 34px rgba(0,0,0,.55)`);return s.join(",")};
+  sr.style.boxShadow=edge(rl,1);sl.style.boxShadow=edge(ll,-1);
+  sr.style.opacity=(spread?pos<L:pos<L)?1:0;sl.style.opacity=pos>0?1:0;
+  bPrev.disabled=pos===0;bNext.disabled=pos===L;
+  let txt;
+  if(pos===0)txt="Couverture · touchez le livre pour l'ouvrir";
+  else if(pos===L&&spread)txt="Quatrième de couverture";
+  else if(!spread&&pos===L)txt="Quatrième de couverture";
+  else if(spread){const a=label(2*pos-3),b=label(2*pos-2);txt=a&&b?`Pages ${a} et ${b} sur ${pages.length}`:a||b?`Page ${a||b} sur ${pages.length}`:pos===1?"Pages de garde":"Fin du livre"}
+  else{const a=label(pos-1);txt=a?`Page ${a} sur ${pages.length}`:"Page blanche"}
+  pgEl.textContent=txt;
+  const ci=curPage(),ch=ci!=null?pages[ci].ch:null;
+  sel.value=pos===0?"c":ch===-2?"t":ch!=null&&ch>=0?String(ch):sel.value;
+  if(ch!=null&&ch>=0){try{localStorage.setItem("ark-livre",String(ch))}catch(e){}}
+}
+bPrev.addEventListener("click",prev);bNext.addEventListener("click",next);
+bRes.addEventListener("click",()=>{const v=+bRes.dataset.ch;bRes.hidden=true;go(pagePos(chStart[v]))});
+let sx=null,swiped=false;
+clip.addEventListener("pointerdown",e=>{sx=e.clientX;swiped=false});
+clip.addEventListener("pointerup",e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>45){swiped=true;dx<0?next():prev()}});
+clip.addEventListener("click",e=>{
+  if(swiped){swiped=false;return}
+  const g=e.target.closest("[data-goto]");if(g){go(pagePos(chStart[+g.dataset.goto]));return}
+  if(e.target.closest("a"))return;
+  const r=clip.getBoundingClientRect(),x=e.clientX-r.left;
+  if(pos===0){next();return}
+  if(spread){if(pos===L){prev();return}x>r.width/2?next():prev()}
+  else x>r.width*.35?next():prev();
+});
+document.addEventListener("keydown",e=>{
+  if(e.target===sel)return;
+  if(["ArrowRight","PageDown"," "].includes(e.key)){e.preventDefault();next()}
+  else if(["ArrowLeft","PageUp"].includes(e.key)){e.preventDefault();prev()}
+  else if(e.key==="Home")go(0);else if(e.key==="End")go(L);
+});
+/* ---------- build & resize ---------- */
+function dims(){
+  const ctl=$("#ctl").offsetHeight||70,W=innerWidth-32,H=innerHeight-ctl-30;
+  const sp=W>=720&&W/H>1.05;
+  let w=sp?Math.min((W-10)/2,H/1.46):Math.min(W,H/1.46);
+  w=Math.floor(Math.max(240,Math.min(w,580)));
+  return {sp,w,h:sp?Math.floor(w*1.46):Math.floor(Math.min(w*1.7,Math.max(w*1.46,H)))};
+}
+function build(keepCh){
+  const d=dims();spread=d.sp;pw=d.w;ph=d.h;fs=spread?Math.max(13.5,Math.min(19,pw*.034)):Math.max(14.5,Math.min(18,pw*.04));
+  root.style.setProperty("--pw",pw+"px");root.style.setProperty("--ph",ph+"px");root.style.setProperty("--fs",fs.toFixed(2)+"px");
+  document.body.classList.toggle("single",!spread);document.body.classList.toggle("spread",spread);
+  paginate();assemble();pos=0;
+  if(keepCh!=null&&chStart[keepCh]!=null)go(pagePos(chStart[keepCh]),true);
+  setZ();vis();ui();
+}
+let rt,lastW=innerWidth,lastH=innerHeight;
+addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{const d=dims();if(d.sp===spread&&Math.abs(d.w-pw)<14)return;const ci=curPage();build(ci!=null&&pages[ci].ch>=0?pages[ci].ch:null)},250)});
+const fontsReady=Promise.race([Promise.all([document.fonts.load('16px "EB Garamond"'),document.fonts.load('italic 16px "EB Garamond"'),document.fonts.load('600 16px "EB Garamond"'),document.fonts.load('700 16px Cinzel'),document.fonts.load('500 16px Cinzel')]),new Promise(r=>setTimeout(r,2500))]).catch(()=>{});
+fontsReady.then(()=>{
+  fillSel();build(null);$("#loading").hidden=true;
+  let saved=null;try{saved=localStorage.getItem("ark-livre")}catch(e){}
+  if(saved!==null&&CH[+saved]&&+saved>0){bRes.hidden=false;bRes.dataset.ch=saved;bRes.textContent="Reprendre : "+CH[+saved].t}
+});
+}
+</script>
+
+</body>
+</html>
